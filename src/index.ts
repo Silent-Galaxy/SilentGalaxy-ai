@@ -11,8 +11,26 @@ import type { Env } from '../system/types';
 const router = new Router()
   .get('/', homeIndex)
   .get('/media/:id', homeMedia)
+  .get('/robots.txt', () => new Response('User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n', {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+  }))
+  .get('/favicon.ico', () => new Response(null, {
+    status: 204,
+    headers: { 'Cache-Control': 'public, max-age=86400' },
+  }))
+  .get('/api/time', (ctx) => {
+    const cf = (ctx.req as Request & { cf?: { timezone?: string; city?: string; country?: string } }).cf;
+    return jsonRes({
+      ok: true,
+      nowMs: Date.now(),
+      iso: new Date().toISOString(),
+      visitorTimezone: typeof cf?.timezone === 'string' ? cf.timezone : null,
+      visitorCity: typeof cf?.city === 'string' ? cf.city : null,
+      visitorCountry: typeof cf?.country === 'string' ? cf.country : null,
+    });
+  })
   .get('/api/live-stats', async (ctx) => {
-    return jsonRes({ ok: true, stats: await getAnalyticsStats(ctx.env.DB) });
+    return jsonRes({ ok: true, nowMs: Date.now(), stats: await getAnalyticsStats(ctx.env.DB) });
   })
   .post('/api/track-click', async (ctx) => {
     try {
@@ -57,12 +75,18 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     try {
       const url = new URL(req.url);
+      if (url.hostname === 'www.silentgalaxy.ir') {
+        return Response.redirect(`https://silentgalaxy.ir${url.pathname}${url.search}`, 301);
+      }
       const matched = router.match(req.method, url.pathname);
-      if (!matched) return new Response('Not Found', { status: 404 });
+      if (!matched) return new Response(req.method === 'HEAD' ? null : 'Not Found', { status: 404 });
 
       const needsSession = url.pathname === '/' || url.pathname.startsWith('/admin');
       const session = needsSession ? await getSession(env.DB, req) : null;
-      return await matched.handler({ env, req, url, session, params: matched.params });
+      const res = await matched.handler({ env, req, url, session, params: matched.params });
+      return req.method === 'HEAD'
+        ? new Response(null, { status: res.status, statusText: res.statusText, headers: res.headers })
+        : res;
     } catch (err) {
       console.error('Worker fetch error:', err);
       return new Response(err instanceof Error ? err.message : 'Internal Server Error', {

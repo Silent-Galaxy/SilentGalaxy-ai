@@ -21,22 +21,13 @@
   };
 
   const root = document.documentElement;
-  const DEF_PREFS = { theme: 'dark', accent: 'cyan', brightness: 100, font: 'system', size: 'md' };
-  let prefs = (() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('sg_prefs') || 'null');
-      return saved && typeof saved === 'object' ? { ...DEF_PREFS, ...saved } : { ...DEF_PREFS };
-    } catch {
-      return { ...DEF_PREFS };
-    }
-  })();
 
   const EN_DICT = {
     navSettings: 'Settings', navTheme: 'Theme', navDashboard: 'Dashboard', navLogin: 'Admin',
     githubProfile: 'GitHub Profile ↗', contactPrefix: 'Email:', donateBtn: '☕ Support',
     kpiTotal: 'Total Projects', kpiCompleted: 'Completed', kpiHours: 'Logged Hours',
     liveOnline: 'Online', liveToday: 'Today', liveMonth: 'Month', liveYear: 'Year',
-    liveTotal: 'Total', liveDevices: 'Devices', liveGithub: 'GitHub', liveDwell: '⏳ Time', liveClock: '🇮🇷 Tehran',
+    liveTotal: 'Total', liveDevices: 'Devices', liveGithub: 'GitHub', liveDwell: '⏳ Time', liveClock: '🕒 Tehran', liveDateJalali: '📅 Jalali', liveDateGregorian: '📆 Gregorian', calBadgeJalali: 'Solar Hijri', calBadgeGregorian: 'Gregorian', timeSettingsBtn: 'Change',
     filterAll: 'All', status_in_progress: 'In Progress', status_completed: 'Completed',
     status_paused: 'Paused', filterForks: '🍴 Forks', filterFeatured: '⭐ Featured',
     searchPh: '🔍 Search projects, tech stack, summary...',
@@ -49,10 +40,8 @@
     resModalVisit: 'Visit Website / Bot ↗', closeBtn: 'Close',
     donTitle: '☕ Support & Donations', donSubtitle: 'Your support helps maintain and develop these projects:',
     footerText: 'Engineered with Material Design 3',
-    dlgTitle: '⚙ Display & Readability', dlgTheme: 'Theme', themeDark: 'Dark', themeDim: 'Dim', themeLight: 'Light',
-    dlgAccent: 'Accent Color (Material)', dlgBrightness: 'Screen Brightness', dlgFont: 'Font Family',
-    fontSystem: 'System (Fast)', dlgSize: 'Text Size', sizeSm: 'S', sizeMd: 'M', sizeLg: 'L', sizeXl: 'XL',
-    dlgReset: 'Reset', dlgSave: 'Done',
+    ...(window.SG_DISPLAY?.EN_DICT || {}),
+    ...(window.SG_FONTS?.EN_DICT || {}),
     gtTitle: '🌐 Translate to Any Language (Google)',
     gtDesc: 'Persian (default) and English work natively and instantly. Use Google Translate below for all other languages:',
     connectBadge: '✨ Connect & Support',
@@ -61,6 +50,7 @@
     donateAllBtn: '☕ All Support Options',
     visitShort: 'Open ↗',
     donateVisitBtn: 'Support ↗',
+    showcaseCollapse: 'Show less ▴', resSearchPh: '🔍 Search tools, bots, and descriptions...', emptyResourcesFiltered: 'No matching tools or resources found.',
     copyBtn: '📋 Copy',
     gtReset: 'Reset to Original (Persian)',
   };
@@ -173,6 +163,7 @@
 
     const langBar = $('#langPillBar');
     if (langBar) $$('.pill-btn', langBar).forEach((b) => b.classList.toggle('active', b.dataset.uiLang === uiLang));
+    window.SG_SHOWCASE?.syncAll?.(); window.SG_CLOCK?.sync?.();
     requestAnimationFrame(() => syncAllPillBars(animate));
   };
 
@@ -218,94 +209,11 @@
     clearGoogTransCookies();
   }
 
-  const FONT_URLS = {
-    vazirmatn: 'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap',
-    inter: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap',
-    jetbrains: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap',
-  };
-  const loadedFonts = new Set();
-  const ensureWebFont = (font) => {
-    const href = FONT_URLS[font];
-    if (!href || loadedFonts.has(font)) return;
-    loadedFonts.add(font);
-    const attach = () => {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.media = 'print';
-      link.href = href;
-      const timer = setTimeout(() => { link.remove(); }, 4000);
-      link.onload = () => { clearTimeout(timer); link.media = 'all'; };
-      link.onerror = () => { clearTimeout(timer); link.remove(); };
-      document.head.appendChild(link);
-    };
-    if (document.readyState === 'complete') attach();
-    else window.addEventListener('load', () => setTimeout(attach, 0), { once: true });
-  };
-
-  const syncDimmer = (brightness) => {
-    const b = Math.min(100, Math.max(60, Number(brightness) || 100));
-    let dimmer = $('#sgDimmer');
-    if (b >= 100) { dimmer?.remove(); return b; }
-    if (!dimmer) {
-      dimmer = document.createElement('div');
-      dimmer.id = 'sgDimmer';
-      document.body.appendChild(dimmer);
-    }
-    dimmer.style.opacity = String(Math.min(0.28, ((100 - b) / 100) * 0.7));
-    return b;
-  };
-
-  const applyPrefs = (syncPills = true) => {
-    const b = syncDimmer(prefs.brightness);
-    prefs.brightness = b;
-    root.setAttribute('data-theme', prefs.theme);
-    root.classList.toggle('light', prefs.theme === 'light');
-    root.classList.toggle('dim', prefs.theme === 'dim');
-    root.setAttribute('data-accent', prefs.accent || 'cyan');
-    root.setAttribute('data-font', prefs.font || 'system');
-    root.setAttribute('data-size', prefs.size || 'md');
-    ensureWebFont(prefs.font);
-
-    const range = $('#brightnessRange'), bVal = $('#brightnessVal');
-    if (range) range.value = String(b);
-    if (bVal) bVal.textContent = `${b}%`;
-
-    localStorage.setItem('sg_prefs', JSON.stringify(prefs));
-    $$('[data-pref-theme]').forEach((el) => el.classList.toggle('active', el.dataset.prefTheme === prefs.theme));
-    $$('[data-pref-accent]').forEach((el) => el.classList.toggle('active', el.dataset.prefAccent === (prefs.accent || 'cyan')));
-    $$('[data-pref-font]').forEach((el) => {
-      const m = el.dataset.prefFont === prefs.font;
-      el.classList.toggle('active', m);
-      el.classList.toggle('selected', m);
-    });
-    $$('[data-pref-size]').forEach((el) => el.classList.toggle('active', el.dataset.prefSize === prefs.size));
-    if (syncPills) syncAllPillBars(false);
-  };
-  applyPrefs(false);
+  window.SG_UI = { showSnackbar, syncAllPillBars, getLang: () => uiLang };
   if (uiLang === 'en') applyUiLang('en', false);
   else requestAnimationFrame(() => syncAllPillBars(false));
 
-  const applySectionFilter = (sec) => {
-    if (!sec) return;
-    const bar = $('.filters.pill-bar', sec);
-    const activeFilter = ($('.filter-btn.active', bar)?.dataset.filter || 'all').trim();
-    const query = ($('.project-search-input', sec)?.value || '').trim().toLowerCase();
-    let visible = 0;
-
-    $$('.project-item-card', sec).forEach((card) => {
-      const status = (card.dataset.status || '').trim();
-      const matchFilter =
-        activeFilter === 'all' ? true
-        : activeFilter === 'forks' ? card.dataset.fork === '1'
-        : activeFilter === 'featured' ? card.dataset.featured === '1'
-        : status === activeFilter;
-      const show = matchFilter && (!query || (card.dataset.search || '').includes(query));
-      card.classList.toggle('hidden', !show);
-      if (show) visible++;
-    });
-
-    $('.empty-filter-state', sec)?.classList.toggle('hidden', visible > 0);
-  };
+  const applySectionFilter = (sec) => window.SG_SHOWCASE?.syncProjectSection?.(sec, true);
 
   $$('.section-block .project-search-input').forEach((inp) => {
     inp.addEventListener('input', () => applySectionFilter(inp.closest('.section-block')));
@@ -319,6 +227,7 @@
       $$('.pill-btn', adminTabs).forEach((b) => b.classList.toggle('active', b.dataset.tabTarget === savedTab));
       $$('.admin-panel').forEach((p) => p.classList.toggle('active', p.id === savedTab));
     }
+    if (savedTab) window.SG_MOTION?.refresh?.($(`#${savedTab}`));
     requestAnimationFrame(() => syncAllPillBars(false));
   }
 
@@ -391,25 +300,6 @@
     const btn = target.closest?.('button, [data-open-dialog]');
     if (!btn) return;
 
-    if (btn.id === 'themeToggle') {
-      const seq = ['dark', 'dim', 'light'];
-      prefs.theme = seq[(seq.indexOf(prefs.theme) + 1) % seq.length] || 'dark';
-      applyPrefs();
-      const n = uiLang === 'en' ? { dark: 'Dark', dim: 'Dim', light: 'Light' } : { dark: 'تیره', dim: 'ملایم', light: 'روشن' };
-      showSnackbar(`${uiLang === 'en' ? 'Theme' : 'پوسته'}: ${n[prefs.theme]}`);
-      return;
-    }
-    if (btn.id === 'openDisplayPrefs') {
-      const dlg = $('#displayDialog');
-      if (dlg) { dlg.showModal(); requestAnimationFrame(() => syncAllPillBars(false)); }
-      return;
-    }
-    if (btn.id === 'resetDisplayPrefs') {
-      prefs = { ...DEF_PREFS };
-      applyPrefs();
-      showSnackbar(uiLang === 'en' ? 'Display settings reset.' : 'تنظیمات نمایش بازنشانی شد.');
-      return;
-    }
     if (btn.dataset.uiLang) {
       const wasGt = localStorage.getItem('sg_gt_active') === '1';
       applyUiLang(btn.dataset.uiLang, true);
@@ -423,19 +313,12 @@
       location.reload();
       return;
     }
-    if (btn.dataset.prefTheme || btn.dataset.prefAccent || btn.dataset.prefFont || btn.dataset.prefSize) {
-      if (btn.dataset.prefTheme) prefs.theme = btn.dataset.prefTheme;
-      if (btn.dataset.prefAccent) prefs.accent = btn.dataset.prefAccent;
-      if (btn.dataset.prefFont) prefs.font = btn.dataset.prefFont;
-      if (btn.dataset.prefSize) prefs.size = btn.dataset.prefSize;
-      applyPrefs();
-      return;
-    }
     if (btn.dataset.closeDialog) { $(`#${btn.dataset.closeDialog}`)?.close(); return; }
     if (btn.dataset.openDialog) {
       const id = btn.dataset.openDialog;
       $(`#${id}`)?.showModal();
       if (id === 'translateDialog') mountGoogleTranslate();
+      if (id === 'displayDialog') requestAnimationFrame(() => syncAllPillBars(false));
       return;
     }
     if (btn.classList.contains('btn-toggle-pwd')) {
@@ -462,6 +345,7 @@
       syncAllPillBars(true);
       $$('.admin-panel').forEach((p) => p.classList.toggle('active', p.id === btn.dataset.tabTarget));
       sessionStorage.setItem('sg_admin_tab', btn.dataset.tabTarget);
+      window.SG_MOTION?.refresh?.($(`#${btn.dataset.tabTarget}`));
       return;
     }
     if (btn.classList.contains('filter-btn')) {
@@ -470,14 +354,6 @@
       btn.classList.add('active');
       syncAllPillBars(true);
       applySectionFilter(btn.closest('.section-block'));
-      return;
-    }
-    if (btn.classList.contains('btn-expand-resources')) {
-      const wrap = btn.closest('.resource-category-group')?.querySelector('.resources-rest-wrap');
-      if (wrap) {
-        const isHidden = wrap.classList.toggle('hidden');
-        btn.textContent = isHidden ? btn.dataset.show : btn.dataset.hide;
-      }
       return;
     }
     if (btn.classList.contains('resource-info-btn')) {
@@ -652,10 +528,6 @@
     }
   });
 
-  $('#brightnessRange')?.addEventListener('input', (e) => {
-    prefs.brightness = Number(e.target.value);
-    applyPrefs(false);
-  });
 
   document.addEventListener('change', async (e) => {
     const cb = e.target.closest?.('.stage-toggle');
@@ -731,6 +603,7 @@
       const res = await fetch('/api/live-stats', { signal: ctrl.signal });
       const data = await res.json();
       if (data.ok && data.stats) {
+        window.SG_CLOCK?.calibrate?.(data.nowMs);
         const s = data.stats;
         todayEl.textContent = String(s.todayVisits);
         if ($('#liveMonth')) $('#liveMonth').textContent = String(s.monthVisits);
@@ -746,21 +619,15 @@
   };
   if ($('#liveToday')) setInterval(pollLiveStats, 30000);
 
-  const iranFmt = (() => {
-    try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }
-    catch { return null; }
-  })();
   let secondsSpent = 0;
-  const tickTimers = () => {
+  const tickDwellTimer = () => {
     const timerEl = $('#userDwellTimer');
     if (timerEl) timerEl.textContent = `${String(Math.floor(secondsSpent / 60)).padStart(2, '0')}:${String(secondsSpent % 60).padStart(2, '0')}`;
-    const clockEl = $('#iranClock');
-    if (clockEl) clockEl.textContent = iranFmt ? iranFmt.format(new Date()) : new Date().toTimeString().slice(0, 8);
     secondsSpent++;
   };
-  if ($('#iranClock') || $('#userDwellTimer')) {
-    tickTimers();
-    setInterval(tickTimers, 1000);
+  if ($('#userDwellTimer')) {
+    tickDwellTimer();
+    setInterval(tickDwellTimer, 1000);
   }
 
   let resizeRaf = 0;

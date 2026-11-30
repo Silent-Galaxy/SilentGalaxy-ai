@@ -1,0 +1,230 @@
+/* Material Design 3 Motion, Ambient Cursor Aura, Proximity Border Glow & Ripples */
+
+main, .container, .site-footer { position: relative; z-index: 1; }
+.topbar .container { z-index: auto; }
+
+#sgCursorAura {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 720px;
+  height: 720px;
+  margin: -360px 0 0 -360px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--md-primary) var(--md-aura-alpha, 9%), transparent) 0%, transparent 66%);
+  will-change: transform, opacity;
+  transition: opacity 0.42s var(--ease-m3);
+}
+
+.topbar.scrolled {
+  background: color-mix(in srgb, var(--md-surface) 92%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--md-primary) 24%, var(--md-outline-variant));
+  box-shadow: var(--elev-2);
+}
+
+.cosmic-icon-wrap { transition: transform 0.35s var(--ease-spring), box-shadow 0.3s var(--ease-m3); }
+.brand:hover .cosmic-icon-wrap {
+  transform: rotate(-10deg) scale(1.08);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--md-primary) 60%, transparent);
+}
+
+.card, .kpi-box, .connect-card, .stage-row, .stage-item, .roadmap-box, .font-card, .live-status-item, .link-builder, .showcase-bar, .m3-time-dock, .m3-clock-card, .m3-cal-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.kpi-box, .stage-row, .stage-item, .live-status-item, .tag, .roadmap-box {
+  transition: transform 0.24s var(--ease-spring), border-color 0.22s var(--ease-m3), box-shadow 0.24s var(--ease-m3), background-color 0.22s var(--ease-m3);
+}
+.kpi-box:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--md-primary) 46%, var(--md-outline)); box-shadow: var(--elev-2); }
+.stage-row:hover, .stage-item:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--md-primary) 40%, var(--md-outline)); box-shadow: var(--elev-1); }
+.live-status-item:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--md-primary) 45%, var(--md-outline)); }
+.skill-tag:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--md-primary) 54%, var(--md-outline)); box-shadow: 0 4px 12px color-mix(in srgb, var(--md-primary) 16%, transparent); }
+
+.project-body { position: relative; z-index: 3; }
+
+:is(.card, .kpi-box, .connect-card, .font-card, .link-builder, .showcase-bar, .m3-time-dock, .m3-clock-card, .m3-cal-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--glow-opacity, 0);
+  background: radial-gradient(
+    var(--spot-size, 340px) circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--md-primary) var(--md-spot-alpha, 8.5%), transparent),
+    transparent 65%
+  );
+  transition: opacity 0.3s var(--ease-m3);
+}
+.project-card::before { z-index: 2; }
+
+:is(.card, .kpi-box, .connect-card, .stage-row, .stage-item, .roadmap-box, .font-card, .live-status-item, .link-builder, .showcase-bar, .m3-time-dock, .m3-clock-card, .m3-cal-card)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 4;
+  opacity: var(--glow-opacity, 0);
+  background: radial-gradient(
+    var(--glow-size, 250px) circle at var(--mx, -999px) var(--my, -999px),
+    color-mix(in srgb, var(--md-primary) var(--md-border-glow-alpha, 88%), #fff 12%),
+    color-mix(in srgb, var(--md-primary) 26%, transparent) 44%,
+    transparent 72%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.28s var(--ease-m3);
+}
+.kpi-box, .connect-card, .stage-row, .stage-item, .font-card, .live-status-item {
+  --glow-size: 165px;
+  --spot-size: 210px;
+}
+
+.connect-icon, .connect-cta { transition: transform 0.25s var(--ease-spring), background-color 0.22s var(--ease-m3), border-color 0.22s var(--ease-m3), color 0.22s var(--ease-m3); }
+.connect-card:hover .connect-icon { transform: translate3d(var(--ix, 0px), var(--iy, 0px), 0) scale(1.08); border-color: color-mix(in srgb, var(--md-primary) 42%, transparent); }
+[dir="rtl"] .connect-card:hover .connect-cta { transform: translateX(-3px); }
+[dir="ltr"] .connect-card:hover .connect-cta { transform: translateX(3px); }
+.connect-card:hover .connect-cta:not(.connect-cta-donate) { background: var(--md-primary); color: var(--md-on-primary); border-color: transparent; }
+
+.project-card[data-status="in_progress"] .progress-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.36) 50%, transparent 75%);
+  animation: progressSheen 2.8s var(--ease-m3) infinite;
+}
+@keyframes progressSheen {
+  0%, 35% { transform: translateX(-120%); }
+  100% { transform: translateX(140%); }
+}
+
+.btn-reaction.popping { animation: reactionPop 0.42s var(--ease-spring); }
+@keyframes reactionPop { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.24); } }
+.pulse-dot { box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-success) 55%, transparent); animation: pulseLive 2.2s ease-out infinite; }
+@keyframes pulseLive { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-success) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+
+.sg-ripple-host { position: relative; overflow: hidden; }
+.sg-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.16;
+  transform: scale(0);
+  animation: sgRipple 0.56s var(--ease-m3-decel) forwards;
+}
+@keyframes sgRipple { to { transform: scale(1); opacity: 0; } }
+
+.m3-dialog { transition: opacity 0.24s var(--ease-m3), transform 0.28s var(--ease-m3-decel), display 0.28s allow-discrete, overlay 0.28s allow-discrete; }
+.m3-dialog[open] { animation: m3DialogIn 0.28s var(--ease-m3-decel) both; }
+.m3-dialog::backdrop { background: rgba(5, 10, 18, 0.56); backdrop-filter: blur(5px); transition: opacity 0.24s var(--ease-m3); }
+@starting-style {
+  .m3-dialog[open] { opacity: 0; transform: translateY(12px) scale(0.96); }
+  .m3-dialog[open]::backdrop { opacity: 0; }
+}
+@keyframes m3DialogIn { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+.sg-reveal:not(.sg-in) { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
+.sg-reveal.sg-in { animation: sgRevealIn 0.52s var(--ease-m3-decel) var(--reveal-delay, 0ms) backwards; }
+@keyframes sgRevealIn { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); } to { opacity: 1; transform: none; } }
+
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+.section-block { scroll-margin-top: 86px; }
+.pill-bar { scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.pill-bar .pill-btn { scroll-snap-align: start; }
+.m3-dialog { overscroll-behavior: contain; scroll-behavior: smooth; }
+
+.sg-scroll-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2.5px;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-m3);
+}
+.topbar.scrolled .sg-scroll-progress { opacity: 1; }
+.sg-scroll-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--md-primary), color-mix(in srgb, var(--md-primary) 72%, #fff));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--md-primary) 55%, transparent);
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: right center;
+  will-change: transform;
+}
+[dir="ltr"] .sg-scroll-progress-fill { transform-origin: left center; }
+
+.sg-scroll-fab {
+  position: fixed;
+  bottom: 1.45rem;
+  inset-inline-end: 1.45rem;
+  z-index: 45;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--md-primary) 34%, var(--md-outline));
+  background: color-mix(in srgb, var(--md-surface-2) 88%, var(--md-primary-container));
+  color: var(--md-primary);
+  box-shadow: var(--elev-2);
+  backdrop-filter: blur(12px);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px) scale(0.84);
+  transition: opacity 0.28s var(--ease-m3), transform 0.34s var(--ease-spring), box-shadow 0.25s var(--ease-m3), border-color 0.25s var(--ease-m3);
+}
+.sg-scroll-fab.visible { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+.sg-scroll-fab:hover {
+  transform: translateY(-3px) scale(1.04);
+  border-color: var(--md-primary);
+  box-shadow: var(--elev-3), 0 0 20px color-mix(in srgb, var(--md-primary) 28%, transparent);
+}
+.sg-scroll-fab:active { transform: scale(0.94); }
+.sg-scroll-fab svg { width: 22px; height: 22px; position: relative; z-index: 1; }
+.sg-scroll-fab-ring {
+  position: absolute;
+  inset: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.sg-scroll-fab-ring circle {
+  fill: none;
+  stroke: var(--md-primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+@media (max-width: 560px) {
+  .sg-scroll-fab { bottom: 1rem; inset-inline-end: 1rem; width: 44px; height: 44px; border-radius: 14px; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  #sgCursorAura { display: none; }
+  :is(.card, .kpi-box, .connect-card, .stage-row, .stage-item, .roadmap-box, .font-card, .live-status-item, .link-builder, .showcase-bar, .m3-time-dock, .m3-clock-card, .m3-cal-card)::before,
+  :is(.card, .kpi-box, .connect-card, .stage-row, .stage-item, .roadmap-box, .font-card, .live-status-item, .link-builder, .showcase-bar, .m3-time-dock, .m3-clock-card, .m3-cal-card)::after { display: none; }
+  .project-card:hover, .connect-card:hover, .kpi-box:hover, .stage-row:hover, .stage-item:hover, .live-status-item:hover, .skill-tag:hover, .btn:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #sgCursorAura, .sg-ripple, .sg-scroll-progress { display: none !important; }
+  .sg-reveal:not(.sg-in), .sg-reveal.sg-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .project-card[data-status="in_progress"] .progress-fill::after, .pulse-dot, .m3-dialog[open], .flip-colon, .flip-digit.is-flipping .flip-leaf-top, .flip-digit.is-flipping .flip-leaf-bottom { animation: none !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}

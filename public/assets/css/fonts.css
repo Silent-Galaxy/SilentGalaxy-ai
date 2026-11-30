@@ -1,0 +1,87 @@
+/* Fonts Registry Styles: @font-face, Font Families (--sg-font) & M3 Font Picker */
+@font-face {
+  font-family: 'SG Nazanin';
+  src: local('B Nazanin'), local('B-Nazanin'), local('Nazanin'),
+    url('https://cdn.jsdelivr.net/gh/rahatool/persian-fonts@development/Nazanin.regular.woff2') format('woff2'),
+    url('https://cdn.fontcdn.ir/Font/Persian/B_Nazanin/B_Nazanin.woff') format('woff'),
+    url('https://cdn.jsdelivr.net/gh/rahatool/persian-fonts@development/Nazanin.regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SG Yekan';
+  src: local('B Yekan'), local('Yekan'),
+    url('https://cdn.jsdelivr.net/gh/rahatool/persian-fonts@development/Yekan.regular.woff2') format('woff2'),
+    url('https://cdn.jsdelivr.net/gh/rahatool/persian-fonts@development/Yekan.regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+html, html[data-font="bnazanin"], .font-card[data-pref-font="bnazanin"] {
+  --sg-font: 'SG Nazanin', 'B Nazanin', 'Nazanin', system-ui, Tahoma, sans-serif;
+}
+html[data-font="vazirmatn"], .font-card[data-pref-font="vazirmatn"] { --sg-font: 'Vazirmatn', system-ui, Tahoma, sans-serif; }
+html[data-font="sahel"], .font-card[data-pref-font="sahel"] { --sg-font: 'Sahel', system-ui, Tahoma, sans-serif; }
+html[data-font="estedad"], .font-card[data-pref-font="estedad"] { --sg-font: 'Estedad', system-ui, Tahoma, sans-serif; }
+html[data-font="shabnam"], .font-card[data-pref-font="shabnam"] { --sg-font: 'Shabnam', system-ui, Tahoma, sans-serif; }
+html[data-font="samim"], .font-card[data-pref-font="samim"] { --sg-font: 'Samim', system-ui, Tahoma, sans-serif; }
+html[data-font="mikhak"], .font-card[data-pref-font="mikhak"] { --sg-font: 'Mikhak', system-ui, Tahoma, sans-serif; }
+html[data-font="parastoo"], .font-card[data-pref-font="parastoo"] { --sg-font: 'Parastoo', 'B Nazanin', system-ui, serif; }
+html[data-font="gandom"], .font-card[data-pref-font="gandom"] { --sg-font: 'Gandom', system-ui, Tahoma, sans-serif; }
+html[data-font="nahid"], .font-card[data-pref-font="nahid"] { --sg-font: 'Nahid', system-ui, Tahoma, sans-serif; }
+html[data-font="yekan"], .font-card[data-pref-font="yekan"] { --sg-font: 'Yekan', system-ui, Tahoma, sans-serif; }
+html[data-font="roya"], .font-card[data-pref-font="roya"] { --sg-font: 'Roya', system-ui, Tahoma, sans-serif; }
+html[data-font="mitra"], .font-card[data-pref-font="mitra"] { --sg-font: 'Mitra', 'B Nazanin', system-ui, serif; }
+html[data-font="readex"], .font-card[data-pref-font="readex"] { --sg-font: 'Readex Pro', system-ui, Tahoma, sans-serif; }
+html[data-font="markazi"], .font-card[data-pref-font="markazi"] { --sg-font: 'Markazi Text', 'B Nazanin', system-ui, serif; }
+html[data-font="changa"], .font-card[data-pref-font="changa"] { --sg-font: 'Changa', system-ui, Tahoma, sans-serif; }
+html[data-font="lalezar"], .font-card[data-pref-font="lalezar"] { --sg-font: 'Lalezar', system-ui, Tahoma, sans-serif; }
+html[data-font="system"], .font-card[data-pref-font="system"] { --sg-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif; }
+html[data-font="inter"], .font-card[data-pref-font="inter"] { --sg-font: 'Inter', system-ui, sans-serif; }
+html[data-font="jetbrains"], .font-card[data-pref-font="jetbrains"] { --sg-font: 'JetBrains Mono', Consolas, monospace; }
+
+/* Display Font Picker Scrollable Container (Material Design 3) */
+.font-count-pill {
+  font-size: 0.75rem; font-weight: 600; padding: 0.14rem 0.6rem; border-radius: 999px;
+  background: var(--md-primary-container); color: var(--md-on-primary-container);
+}
+.font-scroll-box {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem;
+  max-height: 224px; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth;
+  padding: 0.65rem; border-radius: 20px; background: var(--md-surface-2);
+  border: 1px solid var(--md-outline-variant);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--md-primary) 60%, var(--md-outline)) var(--md-surface-3);
+}
+.font-scroll-box::-webkit-scrollbar { width: 8px; }
+.font-scroll-box::-webkit-scrollbar-track { background: var(--md-surface-3); border-radius: 999px; margin: 8px 0; }
+.font-scroll-box::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--md-primary) 60%, var(--md-outline));
+  border-radius: 999px; border: 2px solid var(--md-surface-3);
+}
+.font-scroll-box::-webkit-scrollbar-thumb:hover { background: var(--md-primary); }
+.font-card {
+  font-family: var(--sg-font); display: flex; flex-direction: column; align-items: stretch; gap: 0.2rem;
+  padding: 0.65rem 0.78rem; border-radius: 16px; text-align: start; cursor: pointer;
+  border: 1px solid var(--md-outline-variant); background: var(--md-surface); color: var(--md-text);
+  transition: transform 0.18s var(--ease-spring), border-color 0.2s var(--ease-m3), background-color 0.2s var(--ease-m3), box-shadow 0.2s var(--ease-m3);
+}
+.font-card:hover { border-color: var(--md-primary); background: var(--md-surface-3); transform: translateY(-1px); }
+.font-card:active { transform: scale(0.98); }
+.font-card.active {
+  border-color: var(--md-primary); background: var(--md-primary-container); color: var(--md-on-primary-container);
+  box-shadow: 0 0 0 1.5px var(--md-primary), 0 4px 14px color-mix(in srgb, var(--md-primary) 20%, transparent);
+}
+.font-card-head { display: flex; align-items: center; gap: 0.35rem; }
+.font-card-name { font-size: 0.94rem; font-weight: 700; line-height: 1.35; margin-inline-end: auto; }
+.font-card.active .font-card-head::after { content: '✓'; font-size: 0.8rem; font-weight: 800; color: var(--md-primary); flex-shrink: 0; }
+.font-badge {
+  font-family: system-ui, Tahoma, sans-serif; font-size: 0.68rem; font-weight: 700; padding: 0.1rem 0.45rem;
+  border-radius: 999px; background: var(--md-surface-2); border: 1px solid var(--md-outline-variant); color: var(--md-muted); white-space: nowrap;
+}
+.font-card.active .font-badge { background: var(--md-primary); border-color: transparent; color: var(--md-on-primary); }
+.font-card-desc { font-size: 0.74rem; color: var(--md-muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.font-card.active .font-card-desc { color: color-mix(in srgb, var(--md-on-primary-container) 82%, transparent); }
+.font-card-sample { font-size: 0.8rem; opacity: 0.86; margin-top: 0.08rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) { .font-scroll-box { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

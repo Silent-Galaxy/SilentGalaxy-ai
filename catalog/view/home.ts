@@ -3,6 +3,39 @@ import { kpiGrid, pillBar, renderLayout, siteTopbar } from '../../system/library
 import type { AdminProfile, AnalyticsStats, CuratedResource, ProjectView, SectionItem } from '../../system/types';
 import { catalogLang } from '../language/fa';
 
+/** Centralized Material Design 3 progressive disclosure limits per section type */
+const SHOWCASE_CONFIG = {
+  projects: { initialVisible: 3, stepCount: 3 },
+  resources: { initialVisible: 3, stepCount: 3 },
+  connect: { initialVisible: 6, stepCount: 6 },
+} as const;
+
+function renderShowcaseControls(opts: {
+  total: number;
+  initial: number;
+  step: number;
+  unitFa: string;
+  unitKey: string;
+}): string {
+  if (opts.total <= opts.initial) return '';
+  const shown = Math.min(opts.initial, opts.total);
+  const remaining = Math.max(0, opts.total - shown);
+  const nextStep = Math.min(opts.step, remaining);
+  const pct = Math.round((shown / opts.total) * 100);
+  return `
+    <div class="showcase-bar" data-total="${opts.total}">
+      <div class="showcase-progress-meta">
+        <span class="showcase-count-label" data-unit-key="${e(opts.unitKey)}" data-unit-fa="${e(opts.unitFa)}">نمایش <strong class="notranslate">${shown}</strong> از <strong class="notranslate">${opts.total}</strong> ${e(opts.unitFa)}</span>
+        <div class="showcase-mini-track" aria-hidden="true"><div class="showcase-mini-fill" style="width: ${pct}%"></div></div>
+      </div>
+      <div class="showcase-actions">
+        <button type="button" class="btn btn-tonal btn-sm btn-showcase-more">دیدن بیشتر (+${nextStep}) ▾</button>
+        ${remaining > opts.step ? `<button type="button" class="btn btn-outline btn-sm btn-showcase-all">دیدن همه (${opts.total}) ▾</button>` : ''}
+        <button type="button" class="btn btn-ghost btn-sm btn-showcase-less hidden" data-i18n="showcaseCollapse">نمایش کمتر ▴</button>
+      </div>
+    </div>`;
+}
+
 const EMOJIS = ['🚀', '⚡', '🪐', '🛡️', '🌐', '💎', '🤖', '📦', '🧠', '🔮', '⚙️', '🎨', '📱', '🔥', '✨'];
 
 function getProjectEmoji(title: string, tech: string): string {
@@ -20,7 +53,7 @@ function getProjectEmoji(title: string, tech: string): string {
   return EMOJIS[hash % EMOJIS.length] ?? '📦';
 }
 
-function renderProjectCard(p: ProjectView): string {
+function renderProjectCard(p: ProjectView, collapsed = false): string {
   const t = catalogLang.projects;
   const techs = splitTags(p.tech_stack);
   const visibleTechs = techs.slice(0, 4);
@@ -56,7 +89,7 @@ function renderProjectCard(p: ProjectView): string {
     </template>` : '';
 
   return `
-    <article class="card project-card project-item-card" data-status="${e(p.status)}" data-fork="${p.is_fork}" data-featured="${p.is_featured}" data-search="${e(`${p.title} ${p.tech_stack || ''} ${p.summary}`.toLowerCase())}">
+    <article class="card project-card project-item-card${collapsed ? ' showcase-collapsed' : ''}" data-status="${e(p.status)}" data-fork="${p.is_fork}" data-featured="${p.is_featured}" data-search="${e(`${p.title} ${p.tech_stack || ''} ${p.summary}`.toLowerCase())}">
       <div class="project-banner">
         <div class="banner-icon-wrap notranslate" aria-hidden="true">${e(emoji)}</div>
         <div class="banner-meta">
@@ -99,10 +132,11 @@ function renderProjectCard(p: ProjectView): string {
     </article>`;
 }
 
-function renderResourceCard(r: CuratedResource): string {
+function renderResourceCard(r: CuratedResource, collapsed = false): string {
   const safeUrl = sanitizeHttpUrl(r.url) ?? '#';
+  const searchMeta = `${r.title} ${r.category} ${r.description || ''}`.toLowerCase();
   return `
-    <article class="card project-card resource-card">
+    <article class="card project-card resource-card${collapsed ? ' showcase-collapsed' : ''}" data-category="${e(r.category)}" data-search="${e(searchMeta)}">
       <div class="project-banner">
         <div class="banner-icon-wrap notranslate" aria-hidden="true">${e(r.icon || '⚡')}</div>
         <div class="banner-meta"><span class="status-pill">${e(r.category)}</span></div>
@@ -124,6 +158,9 @@ function renderResourceCard(r: CuratedResource): string {
 
 function renderProjectSection(sec: SectionItem, secProjects: ProjectView[]): string {
   const t = catalogLang.projects;
+  const { initialVisible, stepCount } = SHOWCASE_CONFIG.projects;
+  const totalCount = secProjects.length;
+  const cardsHtml = secProjects.map((project, idx) => renderProjectCard(project, idx >= initialVisible)).join('');
   const filterBtns = `
     <button type="button" class="pill-btn filter-btn active" data-filter="all" data-i18n="filterAll">${t.filterAll}</button>
     <button type="button" class="pill-btn filter-btn" data-filter="in_progress" data-i18n="status_in_progress">${t.status.in_progress}</button>
@@ -132,53 +169,59 @@ function renderProjectSection(sec: SectionItem, secProjects: ProjectView[]): str
     <button type="button" class="pill-btn filter-btn" data-filter="featured" data-i18n="filterFeatured">⭐ منتخب</button>`;
 
   return `
-    <section class="section-block" data-section-id="${sec.id}">
+    <section class="section-block project-section" data-section-id="${sec.id}" data-showcase-group data-showcase-item=".project-item-card" data-initial-visible="${initialVisible}" data-step-count="${stepCount}" data-visible-limit="${initialVisible}" data-expanded-all="0" data-unit-key="unitProjects" data-unit-fa="پروژه">
       <div class="section-head">
         <div>
-          <h2><span class="sec-icon notranslate">${e(sec.icon)}</span> ${e(sec.title)} <span class="tag tag-sm notranslate">${secProjects.length}</span></h2>
+          <h2><span class="sec-icon notranslate">${e(sec.icon)}</span> ${e(sec.title)} <span class="tag tag-sm notranslate">${totalCount}</span></h2>
           ${sec.subtitle ? `<p class="muted sec-sub">${e(sec.subtitle)}</p>` : ''}
-          ${secProjects.length ? `<div class="search-box-wrap"><input type="search" class="project-search-input" data-i18n-ph="searchPh" placeholder="🔍 جستجو در نام، تکنولوژی‌ها و توضیحات..."></div>` : ''}
         </div>
-        ${secProjects.length ? pillBar(null, t.filterAria, filterBtns, 'filters') : ''}
       </div>
-      ${secProjects.length
-        ? `<div class="projects-grid">${secProjects.map(renderProjectCard).join('')}</div>
-           <div class="card empty-state empty-filter-state hidden" data-i18n="emptyFiltered">${t.emptyFiltered}</div>`
+      ${totalCount ? `
+      <div class="section-toolbar">
+        ${pillBar(null, t.filterAria, filterBtns, 'filters')}
+        <div class="search-box-wrap"><input type="search" class="project-search-input section-search-input" data-i18n-ph="searchPh" placeholder="🔍 جستجو در نام، تکنولوژی‌ها و توضیحات..."></div>
+      </div>
+      <div class="projects-grid">${cardsHtml}</div>
+      ${renderShowcaseControls({ total: totalCount, initial: initialVisible, step: stepCount, unitFa: 'پروژه', unitKey: 'unitProjects' })}
+      <div class="card empty-state empty-filter-state hidden" data-i18n="emptyFiltered">${t.emptyFiltered}</div>`
         : `<div class="card empty-state" data-i18n="emptyAll">${t.emptyAll}</div>`}
     </section>`;
 }
 
 function renderResourceSection(sec: SectionItem, secResources: CuratedResource[]): string {
   if (!secResources.length) return '';
+  const { initialVisible, stepCount } = SHOWCASE_CONFIG.resources;
   const byCat = new Map<string, CuratedResource[]>();
   for (const r of secResources) {
     const list = byCat.get(r.category) ?? [];
     list.push(r);
     byCat.set(r.category, list);
   }
+  const categories = Array.from(byCat.keys());
+  const catFilterBtns = categories.length > 1
+    ? `<button type="button" class="pill-btn res-filter-btn active" data-res-filter="all" data-i18n="filterAll">همه</button>` +
+      categories.map((cat) => `<button type="button" class="pill-btn res-filter-btn" data-res-filter="${e(cat)}">${e(cat)}</button>`).join('')
+    : '';
 
   return `
-    <section class="section-block" data-section-id="${sec.id}">
+    <section class="section-block resource-section" data-section-id="${sec.id}">
       <div class="section-head">
         <div>
           <h2><span class="sec-icon notranslate">${e(sec.icon)}</span> ${e(sec.title)} <span class="tag tag-sm notranslate">${secResources.length}</span></h2>
           ${sec.subtitle ? `<p class="muted sec-sub">${e(sec.subtitle)}</p>` : ''}
         </div>
       </div>
-      ${Array.from(byCat.entries()).map(([cat, items]) => {
-        const top3 = items.slice(0, 3);
-        const rest = items.slice(3);
-        const showLabel = `دیدن همه (${items.length} مورد در این دسته) ▾`;
-        return `
-          <div class="resource-category-group">
-            <h3 class="resource-category-head">✦ ${e(cat)} <span class="tag tag-sm notranslate">${items.length}</span></h3>
-            <div class="projects-grid">
-              ${top3.map(renderResourceCard).join('')}
-              ${rest.length ? `<div class="resources-rest-wrap hidden">${rest.map(renderResourceCard).join('')}</div>` : ''}
-            </div>
-            ${rest.length ? `<button type="button" class="btn btn-tonal btn-sm btn-expand-resources" data-count="${items.length}" data-show="${e(showLabel)}" data-hide="بستن موارد اضافی ▴">${showLabel}</button>` : ''}
-          </div>`;
-      }).join('')}
+      <div class="section-toolbar">
+        ${catFilterBtns ? pillBar(null, 'فیلتر دسته‌بندی منابع', catFilterBtns, 'filters res-filters') : ''}
+        <div class="search-box-wrap"><input type="search" class="res-search-input section-search-input" data-i18n-ph="resSearchPh" placeholder="🔍 جستجو در ابزارها، ربات‌ها و توضیحات..."></div>
+      </div>
+      ${Array.from(byCat.entries()).map(([cat, items]) => `
+        <div class="resource-category-group" data-category="${e(cat)}" data-showcase-group data-showcase-item=".resource-card" data-initial-visible="${initialVisible}" data-step-count="${stepCount}" data-visible-limit="${initialVisible}" data-expanded-all="0" data-unit-key="unitResources" data-unit-fa="مورد">
+          <h3 class="resource-category-head">✦ ${e(cat)} <span class="tag tag-sm notranslate">${items.length}</span></h3>
+          <div class="projects-grid">${items.map((item, idx) => renderResourceCard(item, idx >= initialVisible)).join('')}</div>
+          ${renderShowcaseControls({ total: items.length, initial: initialVisible, step: stepCount, unitFa: 'مورد', unitKey: 'unitResources' })}
+        </div>`).join('')}
+      <div class="card empty-state empty-filter-state hidden" data-i18n="emptyResourcesFiltered">موردی مطابق با جستجو یا فیلتر شما یافت نشد.</div>
     </section>`;
 }
 
@@ -209,6 +252,23 @@ export function renderHomePage(
   const firstProjSecId = sections.find((s) => s.kind === 'projects')?.id ?? 1;
   const firstResSecId = sections.find((s) => s.kind === 'resources')?.id ?? 2;
   const secIdSet = new Set(sections.map((s) => s.id));
+  const now = new Date();
+  const ssrParts = (locale: string, opts: Intl.DateTimeFormatOptions): Record<string, string> => {
+    try {
+      const f = new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Tehran', ...opts });
+      return Object.fromEntries(f.formatToParts(now).map((p) => [p.type, p.value]));
+    } catch { return {}; }
+  };
+  const cp = ssrParts('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const padFa = (v?: string) => String(v || '').padStart(2, '۰').slice(-2);
+  const initClock = { hh: padFa(cp.hour), mm: padFa(cp.minute), ss: padFa(cp.second) };
+  const jp = ssrParts('fa-IR-u-ca-persian', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const jn = ssrParts('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const initJalali = { weekday: jp.weekday || '', mainDate: `${jp.day || '--'} ${jp.month || ''} ${jp.year || ''}`.trim(), numericDate: `${jn.year || ''}/${jn.month || ''}/${jn.day || ''}` };
+  const gp = ssrParts('fa-IR-u-ca-gregory', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const gn = ssrParts('fa-IR-u-ca-gregory', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const initGreg = { weekday: gp.weekday || '', mainDate: `${gp.day || '--'} ${gp.month || ''} ${gp.year || ''}`.trim(), numericDate: `${gn.year || ''}/${gn.month || ''}/${gn.day || ''}` };
+  const flipDigit = (id: string, ch: string) => `<span class="flip-digit" id="${id}" data-val="${e(ch)}"><span class="flip-top">${e(ch)}</span><span class="flip-bottom">${e(ch)}</span><span class="flip-leaf-top">${e(ch)}</span><span class="flip-leaf-bottom">${e(ch)}</span></span>`;
 
   const topbarActions = `
     <button type="button" id="openDisplayPrefs" class="btn btn-ghost btn-sm" data-i18n="navSettings" aria-label="${t.nav.settings}">⚙ ${t.nav.settings}</button>
@@ -252,7 +312,34 @@ export function renderHomePage(
         <div class="live-status-item"><span data-i18n="liveDevices">دستگاه</span><strong id="liveDevices" class="notranslate">📱 ${mobilePct}% · 💻 ${desktopPct}%</strong></div>
         <div class="live-status-item"><span data-i18n="liveGithub">گیت‌هاب</span><strong id="liveGhClicks" class="notranslate">${stats.githubClicks}</strong></div>
         <div class="live-status-item"><span data-i18n="liveDwell">⏳ حضور</span><strong id="userDwellTimer" class="tabular-timer notranslate">00:00</strong></div>
-        <div class="live-status-item"><span data-i18n="liveClock">🇮🇷 تهران</span><strong id="iranClock" class="tabular-clock notranslate">--:--:--</strong></div>
+      </div>
+      <div class="m3-time-dock full-span" aria-label="ساعت و تقویم زنده">
+        <button type="button" id="liveClockCard" class="m3-clock-card" title="تغییر منطقه زمانی و تنظیمات ساعت">
+          <div class="m3-clock-meta">
+            <span class="m3-clock-zone"><span id="liveSyncIndicator" class="sync-dot"></span><span id="liveClockLabel">🕒 تهران</span></span>
+            <span class="m3-clock-action" data-i18n="timeSettingsBtn">تغییر</span>
+          </div>
+          <div class="m3-flip-clock notranslate" dir="ltr">
+            ${flipDigit('flipH1', initClock.hh[0] ?? '۰')}${flipDigit('flipH2', initClock.hh[1] ?? '۰')}
+            <span class="flip-colon" aria-hidden="true">:</span>
+            ${flipDigit('flipM1', initClock.mm[0] ?? '۰')}${flipDigit('flipM2', initClock.mm[1] ?? '۰')}
+            <span class="flip-colon" aria-hidden="true">:</span>
+            ${flipDigit('flipS1', initClock.ss[0] ?? '۰')}${flipDigit('flipS2', initClock.ss[1] ?? '۰')}
+            <span id="flipAmPm" class="flip-ampm hidden"></span>
+          </div>
+        </button>
+        <div class="m3-cal-pair">
+          <button type="button" id="liveDateJalaliBtn" class="m3-cal-card" data-copy-value="${e(`${initJalali.weekday} ${initJalali.mainDate} (${initJalali.numericDate})`)}" title="کپی تاریخ شمسی">
+            <div class="m3-cal-head"><span class="m3-cal-badge" data-i18n="calBadgeJalali">تقویم شمسی</span><span class="cal-weekday m3-cal-wk">${e(initJalali.weekday)}</span></div>
+            <strong class="cal-main m3-cal-main notranslate">${e(initJalali.mainDate)}</strong>
+            <span class="cal-num m3-cal-num notranslate" dir="ltr">${e(initJalali.numericDate)}</span>
+          </button>
+          <button type="button" id="liveDateGregorianBtn" class="m3-cal-card" data-copy-value="${e(`${initGreg.weekday} ${initGreg.mainDate} (${initGreg.numericDate})`)}" title="کپی تاریخ میلادی">
+            <div class="m3-cal-head"><span class="m3-cal-badge" data-i18n="calBadgeGregorian">تقویم میلادی</span><span class="cal-weekday m3-cal-wk">${e(initGreg.weekday)}</span></div>
+            <strong class="cal-main m3-cal-main notranslate">${e(initGreg.mainDate)}</strong>
+            <span class="cal-num m3-cal-num notranslate" dir="ltr">${e(initGreg.numericDate)}</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -330,9 +417,13 @@ export function renderHomePage(
       </div>
     </dialog>
 
-  ${(socials.length || donations.length) ? `
+  ${(socials.length || donations.length) ? (() => {
+    const connectTotal = socials.length + donations.length;
+    const { initialVisible: connInit, stepCount: connStep } = SHOWCASE_CONFIG.connect;
+    let connectIdx = 0;
+    return `
   <section id="connectShowcase" class="container connect-showcase" aria-label="پل‌های ارتباطی و حمایت">
-    <div class="card connect-shell">
+    <div class="card connect-shell" data-showcase-group data-showcase-item=".connect-card" data-initial-visible="${connInit}" data-step-count="${connStep}" data-visible-limit="${connInit}" data-expanded-all="0" data-unit-key="unitLinks" data-unit-fa="مسیر">
       <div class="connect-head">
         <div>
           <span class="badge-accent" data-i18n="connectBadge">✨ ارتباط و حمایت</span>
@@ -344,8 +435,9 @@ export function renderHomePage(
       <div class="connect-grid">
         ${socials.map((s) => {
           const sub = [s.note, s.source].filter(Boolean).join(' • ');
+          const collapsed = connectIdx++ >= connInit ? ' showcase-collapsed' : '';
           return `
-          <a href="${e(s.link)}" target="_blank" rel="noopener noreferrer" class="connect-card connect-card-social">
+          <a href="${e(s.link)}" target="_blank" rel="noopener noreferrer" class="connect-card connect-card-social${collapsed}">
             <span class="connect-icon notranslate" aria-hidden="true">${e(s.emoji)}</span>
             <div class="connect-meta">
               <strong class="connect-title" dir="auto">${e(s.name)}</strong>
@@ -356,9 +448,10 @@ export function renderHomePage(
         }).join('')}
         ${donations.map((d) => {
           const sub = d.isUrl ? [d.note, d.source].filter(Boolean).join(' • ') : [d.note, d.link].filter(Boolean).join(' • ');
+          const collapsed = connectIdx++ >= connInit ? ' showcase-collapsed' : '';
           if (d.isUrl) {
             return `
-            <a href="${e(d.link)}" target="_blank" rel="noopener noreferrer" class="connect-card connect-card-donate">
+            <a href="${e(d.link)}" target="_blank" rel="noopener noreferrer" class="connect-card connect-card-donate${collapsed}">
               <span class="connect-icon connect-icon-donate notranslate" aria-hidden="true">${e(d.emoji)}</span>
               <div class="connect-meta">
                 <strong class="connect-title" dir="auto">${e(d.name)}</strong>
@@ -368,7 +461,7 @@ export function renderHomePage(
             </a>`;
           }
           return `
-          <button type="button" class="connect-card connect-card-donate btn-copy-val" data-copy="${e(d.link)}">
+          <button type="button" class="connect-card connect-card-donate btn-copy-val${collapsed}" data-copy="${e(d.link)}">
             <span class="connect-icon connect-icon-donate notranslate" aria-hidden="true">${e(d.emoji)}</span>
             <div class="connect-meta">
               <strong class="connect-title" dir="auto">${e(d.name)}</strong>
@@ -378,8 +471,10 @@ export function renderHomePage(
           </button>`;
         }).join('')}
       </div>
+      ${renderShowcaseControls({ total: connectTotal, initial: connInit, step: connStep, unitFa: 'مسیر', unitKey: 'unitLinks' })}
     </div>
-  </section>` : ''}
+  </section>`;
+  })() : ''}
 
   <footer class="container site-footer">
     <p class="muted"><span data-i18n="footerText">${t.footer}</span> • <span class="notranslate">${e(siteName)}</span></p>

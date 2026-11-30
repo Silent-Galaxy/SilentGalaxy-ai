@@ -8,7 +8,12 @@
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply silent_galaxy --local",
-    "db:migrate:remote": "wrangler d1 migrations apply silent_galaxy --remote"
+    "db:migrate:remote": "wrangler d1 migrations apply silent_galaxy --remote",
+    "db:pull:remote": "wrangler d1 export silent_galaxy --remote --output=.wrangler/tmp/remote-backup.sql",
+    "db:reset:local": "node -e \"require('fs').rmSync('.wrangler/state/v3/d1',{recursive:true,force:true})\"",
+    "db:prepare:local": "node scripts/prepare-d1-backup.mjs",
+    "db:import:local": "wrangler d1 execute silent_galaxy --local --file=.wrangler/tmp/remote-backup.prepared.sql",
+    "db:sync:local": "npm run db:pull:remote && npm run db:prepare:local && npm run db:reset:local && npm run db:import:local && npm run db:migrate:local"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261127.1",

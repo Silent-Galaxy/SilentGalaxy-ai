@@ -30,7 +30,7 @@ export class Router {
   match(method: string, pathname: string): { handler: Handler; params: Record<string, string> } | null {
     const m = method.toUpperCase();
     for (const r of this.routes) {
-      if (r.method !== m) continue;
+      if (r.method !== m && !(m === 'HEAD' && r.method === 'GET')) continue;
       const params: Record<string, string> = {};
       const rParts = r.pattern.split('/').filter(Boolean);
       const pParts = pathname.split('/').filter(Boolean);

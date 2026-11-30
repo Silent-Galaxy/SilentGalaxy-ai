@@ -3,6 +3,13 @@
 	"name": "silent-galaxy",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-09-18",
+	"workers_dev": true,
+	"routes": [
+		{
+			"pattern": "silentgalaxy.ir",
+			"custom_domain": true
+		}
+	],
 	"assets": {
 		"directory": "./public",
 		"binding": "ASSETS",
@@ -10,16 +17,10 @@
 	},
 	"d1_databases": [
 		{
-      "binding": "DB",
-      "database_name": "silent_galaxy",
-      "database_id": "8cc76404-c654-412f-878b-0d234205e85b",
-			"migrations_dir": "migrations"
-		},
-		{
-			"binding": "silent_galaxy",
+			"binding": "DB",
 			"database_name": "silent_galaxy",
 			"database_id": "8cc76404-c654-412f-878b-0d234205e85b",
-			"remote": true
+			"migrations_dir": "migrations"
 		}
 	]
 }
