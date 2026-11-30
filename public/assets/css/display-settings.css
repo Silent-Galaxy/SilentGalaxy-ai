@@ -20,9 +20,9 @@
   --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);
   --ease-m3-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
   --elev-3: 0 14px 38px rgba(0, 0, 0, 0.48);
-  --md-aura-alpha: 9%;
-  --md-spot-alpha: 8.5%;
-  --md-border-glow-alpha: 88%;
+  --md-aura-alpha: 15%;
+  --md-spot-alpha: 11%;
+  --md-border-glow-alpha: 94%;
   --sg-font: 'SG Nazanin', 'B Nazanin', 'Nazanin', system-ui, Tahoma, sans-serif;
 }
 
@@ -106,9 +106,9 @@ html.light {
   --elev-1: 0 1px 2px rgba(15, 23, 42, 0.06), 0 3px 10px rgba(15, 23, 42, 0.05);
   --elev-2: 0 10px 28px rgba(15, 23, 42, 0.12);
   --elev-3: 0 16px 38px rgba(15, 23, 42, 0.16);
-  --md-aura-alpha: 6.5%;
-  --md-spot-alpha: 6.5%;
-  --md-border-glow-alpha: 76%;
+  --md-aura-alpha: 11%;
+  --md-spot-alpha: 8.5%;
+  --md-border-glow-alpha: 82%;
 }
 
 /* M3 High-Contrast Light Accents */
@@ -227,8 +227,8 @@ html[data-size="xl"] { font-size: 20px; }
   cursor: pointer;
 }
 
-.dlg-panel { display: none; }
-.dlg-panel.active { display: flex; animation: dlgFadeIn 0.22s var(--ease-m3) both; }
+.m3-dialog .dlg-panel, .m3-dialog .dlg-panel.stack { display: none; }
+.m3-dialog .dlg-panel.active, .m3-dialog .dlg-panel.stack.active { display: flex; animation: dlgFadeIn 0.22s var(--ease-m3) both; }
 @keyframes dlgFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .pref-time-preview {
@@ -253,3 +253,24 @@ html[data-size="xl"] { font-size: 20px; }
   border: 1px solid var(--md-outline-variant);
   color: var(--md-text);
 }
+.motion-preview-stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 92px;
+  justify-content: center;
+}
+.motion-preview-stage .pref-preview-top, .motion-preview-stage .pref-time-hint { position: relative; z-index: 2; }
+.motion-live-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle, color-mix(in srgb, var(--md-primary) 58%, #fff 12%) 0%, color-mix(in srgb, var(--md-primary) 20%, transparent) 46%, transparent 72%);
+  will-change: transform, opacity;
+}
+.motion-preview-stage strong { font-size: 0.92rem; }

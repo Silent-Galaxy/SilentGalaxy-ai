@@ -82,29 +82,41 @@
     $$('.pill-bar').forEach((bar) => {
       const indicator = $('.pill-indicator', bar);
       const active = $('.pill-btn.active', bar);
-      if (!indicator || !active) return;
-      const barRect = bar.getBoundingClientRect();
-      const btnRect = active.getBoundingClientRect();
-      if (!barRect.width || !btnRect.width) return;
-      jobs.push({
-        indicator,
-        left: btnRect.left - barRect.left - bar.clientLeft + bar.scrollLeft,
-        top: btnRect.top - barRect.top - bar.clientTop,
-        width: btnRect.width,
-        height: btnRect.height,
-      });
+      if (!indicator || !active || !bar.offsetWidth || !active.offsetWidth) return;
+      let left, top, width, height;
+      if (active.offsetParent === bar) {
+        left = active.offsetLeft;
+        top = active.offsetTop;
+        width = active.offsetWidth;
+        height = active.offsetHeight;
+      } else {
+        const barRect = bar.getBoundingClientRect(), btnRect = active.getBoundingClientRect();
+        left = btnRect.left - barRect.left - bar.clientLeft + bar.scrollLeft;
+        top = btnRect.top - barRect.top - bar.clientTop;
+        width = btnRect.width;
+        height = btnRect.height;
+      }
+      jobs.push({ indicator, active, left, top, width, height, wasReady: indicator.classList.contains('ready') });
     });
-    jobs.forEach(({ indicator, left, top, width, height }) => {
-      if (!animate) indicator.style.transition = 'none';
+    jobs.forEach(({ indicator, active, left, top, width, height, wasReady }) => {
+      const pos = `${Math.round(left)}|${Math.round(top)}|${Math.round(width)}|${Math.round(height)}`;
+      const changedBtn = Boolean(indicator._lastBtn && indicator._lastBtn !== active);
+      if (wasReady && !changedBtn && indicator.dataset.pillPos === pos) return;
+      indicator.dataset.pillPos = pos;
+      indicator._lastBtn = active;
+      const doAnim = animate && wasReady && changedBtn;
+      if (!doAnim) indicator.style.transition = 'none';
       else indicator.classList.add('morphing');
       indicator.style.transform = `translate3d(${left}px, ${top}px, 0)`;
       indicator.style.width = `${width}px`;
       indicator.style.height = `${height}px`;
       indicator.classList.add('ready');
-      if (!animate) {
-        requestAnimationFrame(() => { indicator.style.transition = ''; });
+      if (!doAnim) {
+        void indicator.offsetWidth;
+        indicator.style.transition = '';
       } else {
-        setTimeout(() => indicator.classList.remove('morphing'), 260);
+        clearTimeout(indicator._morphTimer);
+        indicator._morphTimer = setTimeout(() => indicator.classList.remove('morphing'), 260);
       }
     });
   };
@@ -561,6 +573,11 @@
     cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(() => syncAllPillBars(false));
   });
+  if ('ResizeObserver' in window) {
+    const pillRo = new ResizeObserver(() => syncAllPillBars(false));
+    $$('.pill-bar').forEach((bar) => pillRo.observe(bar));
+  }
+  document.fonts?.ready?.then(() => syncAllPillBars(false));
 
   $$('.chip-field').forEach((field) => {
     const hidden = $('input[type="hidden"]', field), box = $('.chip-box', field);

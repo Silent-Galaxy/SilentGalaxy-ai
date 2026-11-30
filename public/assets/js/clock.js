@@ -61,7 +61,8 @@
     try {
       const parts = Object.fromEntries(getFmt(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: is12h, ...(timeZone ? { timeZone } : {}) }).formatToParts(date).map((p) => [p.type, p.value]));
       const hh = pad2(parts.hour), mm = pad2(parts.minute), ss = pad2(parts.second);
-      const period = is12h ? (parts.dayPeriod || '') : '';
+      const rawPeriod = is12h ? (parts.dayPeriod || '') : '';
+      const period = lang === 'en' ? rawPeriod : rawPeriod.replace('قبل‌ازظهر', 'ق.ظ').replace('بعدازظهر', 'ب.ظ');
       return { hh, mm, ss, period, text: `${hh}:${mm}:${ss}${period ? ` ${period}` : ''}` };
     } catch {
       const raw = date.toTimeString().slice(0, 8).split(':');

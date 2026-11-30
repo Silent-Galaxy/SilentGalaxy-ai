@@ -5,25 +5,28 @@ export const DISPLAY_DEFAULTS = {
   theme: 'dark',
   accent: 'cyan',
   font: DEFAULT_FONT_ID,
-  size: 'md',
+  size: 'xl',
   timeMode: 'tehran',
   clockFormat: '24h',
   calendarMode: 'both',
+  motionLevel: 'full',
+  ambientMode: 'orbit',
+  ambientSpeed: 1,
 } as const;
 
 const segPillBar = (ariaLabel: string, buttons: string): string =>
   `<div class="pill-bar full-width tonal" role="group" aria-label="${e(ariaLabel)}"><span class="pill-indicator" aria-hidden="true"></span>${buttons}</div>`;
 
 export function renderDisplayHeadAssets(): string {
-  return '<link rel="stylesheet" href="/assets/css/display-settings.css?v=4">';
+  return '<link rel="stylesheet" href="/assets/css/display-settings.css?v=7">';
 }
 
 export function renderDisplayScripts(): string {
-  return '<script src="/assets/js/display-settings.js?v=3" defer></script>';
+  return '<script src="/assets/js/display-settings.js?v=6" defer></script>';
 }
 
 export function renderDisplayFouchGuard(): string {
-  return `<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem('sg_prefs')||'{}'),l=localStorage.getItem('sg_ui_lang');if(p.theme){r.setAttribute('data-theme',p.theme);r.classList.toggle('light',p.theme==='light');r.classList.toggle('dim',p.theme==='dim');}if(p.accent)r.setAttribute('data-accent',p.accent);var fn=p.font&&(!p.v&&p.font==='system'?'${DEFAULT_FONT_ID}':p.font);if(fn)r.setAttribute('data-font',fn);if(p.size)r.setAttribute('data-size',p.size);if(l==='en'){r.lang='en';r.dir='ltr';}}catch(e){}})();</script>`;
+  return `<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem('sg_prefs')||'{}'),l=localStorage.getItem('sg_ui_lang');if(p.theme){r.setAttribute('data-theme',p.theme);r.classList.toggle('light',p.theme==='light');r.classList.toggle('dim',p.theme==='dim');}if(p.accent)r.setAttribute('data-accent',p.accent);var fn=p.font&&(!p.v&&p.font==='system'?'${DEFAULT_FONT_ID}':p.font);if(fn)r.setAttribute('data-font',fn);var sz=(!p.v||p.v<3)&&p.size==='md'?'xl':p.size;if(sz)r.setAttribute('data-size',sz);if(p.ambientMode)r.setAttribute('data-ambient',p.ambientMode);var ml=p.motionLevel==='calm'?'full':p.motionLevel;if(ml)r.setAttribute('data-motion',ml);if(l==='en'){r.lang='en';r.dir='ltr';}}catch(e){}})();</script>`;
 }
 
 export function renderDisplaySettingsDialog(): string {
@@ -37,6 +40,7 @@ export function renderDisplaySettingsDialog(): string {
         <span class="pill-indicator" aria-hidden="true"></span>
         <button type="button" class="pill-btn active" data-dlg-tab="dlg-appearance" role="tab" data-i18n="dlgTabAppearance">🎨 ظاهر و خوانایی</button>
         <button type="button" class="pill-btn" data-dlg-tab="dlg-time" role="tab" data-i18n="dlgTabTime">🕒 زمان و تقویم</button>
+        <button type="button" class="pill-btn" data-dlg-tab="dlg-motion" role="tab" data-i18n="dlgTabMotion">✨ حرکت و هاله</button>
       </div>
       <div id="dlg-appearance" class="dlg-panel stack active" role="tabpanel">
         <div class="pref-row">
@@ -86,6 +90,28 @@ export function renderDisplaySettingsDialog(): string {
           <span class="field-label" data-i18n="dlgClockFmt">⏱ فرمت ساعت</span>
           ${segPillBar('فرمت ساعت', '<button type="button" class="pill-btn" data-pref-clockfmt="24h" data-i18n="clock24h">۲۴ ساعته</button><button type="button" class="pill-btn" data-pref-clockfmt="12h" data-i18n="clock12h">۱۲ ساعته</button>')}
         </div>
+      </div>
+      <div id="dlg-motion" class="dlg-panel stack" role="tabpanel">
+        <div id="motionLiveBox" class="pref-time-preview motion-preview-stage" aria-live="polite">
+          <div id="motionLiveOrb" class="motion-live-orb" aria-hidden="true"></div>
+          <div class="pref-preview-top">
+            <strong id="prefMotionTitle" data-i18n="dlgMotionPreviewTitle">✨ پیش‌نمایش زنده افکت محیطی</strong>
+            <span id="prefMotionBadge" class="pref-sync-badge">🌀 چرخشی · 1.0×</span>
+          </div>
+          <small id="prefMotionHint" class="muted pref-time-hint">روی موبایل و هنگام بی‌تحرکی موس دور صفحه می‌چرخد؛ با حرکت موس دنبال دست شما می‌آید.</small>
+        </div>
+        <div class="pref-row">
+          <span class="field-label" data-i18n="dlgMotionLevel">انیمیشن‌های سایت</span>
+          ${segPillBar('وضعیت انیمیشن‌ها', '<button type="button" class="pill-btn" data-pref-motion="full" data-i18n="motionFull">✨ روشن</button><button type="button" class="pill-btn" data-pref-motion="off" data-i18n="motionOff">🛑 بدون حرکت</button>')}
+        </div>
+        <div class="pref-row" id="ambientModeRow">
+          <span class="field-label" data-i18n="dlgAmbientMode">نحوه حرکت هاله و نور دور سایت</span>
+          ${segPillBar('الگوی حرکت هاله', '<button type="button" class="pill-btn" data-pref-ambient="orbit" data-i18n="ambientOrbit">🌀 چرخشی</button><button type="button" class="pill-btn" data-pref-ambient="breathe" data-i18n="ambientBreathe">🫧 نفس‌کش</button><button type="button" class="pill-btn" data-pref-ambient="wave" data-i18n="ambientWave">🌊 موجی</button><button type="button" class="pill-btn" data-pref-ambient="random" data-i18n="ambientRandom">✨ تصادفی</button><button type="button" class="pill-btn" data-pref-ambient="off" data-i18n="ambientOff">⏸ متوقف</button>')}
+        </div>
+        <label class="pref-slider" id="ambientSpeedRow">
+          <span class="pref-head"><span data-i18n="dlgAmbientSpeed">سرعت حرکت هاله</span><strong id="ambientSpeedVal" class="notranslate">1.0×</strong></span>
+          <input type="range" id="ambientSpeedRange" class="m3-slider" min="0.4" max="2.2" step="0.2" value="1">
+        </label>
       </div>
       <div class="m3-dialog-actions">
         <button type="button" id="resetDisplayPrefs" class="btn btn-outline btn-sm" data-i18n="dlgReset">بازنشانی پیش‌فرض</button>

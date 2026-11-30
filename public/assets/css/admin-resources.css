@@ -22,3 +22,6 @@ input.field-invalid, textarea.field-invalid, select.field-invalid { border-color
   .resource-admin-item { flex-direction: column; align-items: stretch; }
   .resource-admin-item .stage-meta { justify-content: flex-end; }
 }
+#tab-resources .chip-suggest { max-width: 100%; white-space: normal; text-align: center; }
+.resource-admin-item { min-width: 0; max-width: 100%; }
+.resource-admin-item .stage-meta { flex-wrap: wrap; }
