@@ -104,6 +104,7 @@ export async function getProjectsWithStages(db: D1Database): Promise<ProjectView
         is_featured: Number(p.is_featured ?? 0),
         emoji: p.emoji ? String(p.emoji) : null,
         reactions: p.reactions ? String(p.reactions) : '{}',
+        created_at: p.created_at ? String(p.created_at) : null,
       };
     });
   } catch (err) {

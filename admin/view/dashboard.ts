@@ -1,7 +1,8 @@
-import { e, parseLines, sanitizeHttpUrl } from '../../system/library/html';
+import { e, parseLines } from '../../system/library/html';
 import { kpiGrid, pillBar, renderLayout, siteTopbar } from '../../system/library/layout';
 import type { AdminLoginRecord, AdminProfile, AnalyticsStats, CuratedResource, ProjectView, SectionItem } from '../../system/types';
 import { adminLang } from '../language/fa';
+import { renderResourcesTab } from './resources';
 
 function renderAdminProject(p: ProjectView, csrf: string, sectionTitle?: string): string {
   const t = adminLang.dashboard.list;
@@ -117,7 +118,7 @@ export function renderDashboardPage(
     ['tab-projects', `${d.tabs.projects} (${projects.length})`],
     ['tab-editor', isEditing ? d.tabs.editorEdit : d.tabs.editorNew],
     ['tab-sections', `${d.tabs.sections} (${sections.length})`],
-    ['tab-resources', `ابزارها و منابع (${resources.length})`],
+    ['tab-resources', `ابزارها و منابع (<span id="resourceTabCount">${resources.length}</span>)`],
     ['tab-analytics', '📊 آمار و امنیت'],
     ['tab-profile', d.tabs.profile],
   ].map(([id, label]) => `<button type="button" class="pill-btn ${currentTab === id ? 'active' : ''}" data-tab-target="${id}" role="tab">${label}</button>`).join('');
@@ -221,8 +222,8 @@ export function renderDashboardPage(
       <div class="card stack">
         <h2>🗂️ مدیریت بخش‌ها و دسته‌بندی‌های صفحه اصلی</h2>
         <p class="muted">نام عناوین اصلی مثل «پروژه‌ها و نقشه راه پیشرفت» یا «ابزارها، ربات‌ها و منابع پیشنهادی» را تغییر دهید یا دسته‌بندی‌های جدید بسازید و زیرمجموعه آن آیتم اضافه کنید.</p>
-        <form id="sectionForm" class="stack">
-          <input type="hidden" name="id" value="0">
+        <form id="sectionForm" class="stack" novalidate>
+          <input type="hidden" name="section_id" value="0">
           <div class="form-row">
             <label>عنوان بخش / دسته‌بندی <input type="text" name="title" required placeholder="مثلاً پروژه‌های هوش مصنوعی یا ربات‌های تلگرام"></label>
             <label>توضیح زیرعنوان (اختیاری) <input type="text" name="subtitle" placeholder="توضیح کوتاه زیر تیتر بخش..."></label>
@@ -264,59 +265,7 @@ export function renderDashboardPage(
       </div>
     </section>
 
-    <section id="tab-resources" class="admin-panel ${currentTab === 'tab-resources' ? 'active' : ''}" role="tabpanel">
-      <div class="card stack">
-        <h2>مدیریت ابزارها، ربات‌ها و منابع پیشنهادی</h2>
-        <form id="resourceForm" class="stack">
-          <input type="hidden" name="id" value="0">
-          <div class="form-row">
-            <label>عنوان منبع/ابزار <input type="text" name="title" required placeholder="مثلاً Claude AI یا ربات تلگرام"></label>
-            <label>لینک وبسایت یا بات <input type="url" name="url" required dir="ltr" placeholder="https://..."></label>
-          </div>
-          <div class="form-row">
-            <label>بخش نمایش در سایت
-              <select name="section_id">
-                ${(resourceSections.length ? resourceSections : sections).map((s) => `<option value="${s.id}">${e(s.icon)} ${e(s.title)}</option>`).join('')}
-              </select>
-            </label>
-            <label>برچسب دسته‌بندی
-              <input type="text" name="category" required list="categoryList" placeholder="هوش مصنوعی، کریپتو، ربات تلگرام...">
-              <datalist id="categoryList">
-                <option value="هوش مصنوعی و ابزارها"><option value="ربات‌های کاربردی"><option value="ارز دیجیتال و گیمینگ"><option value="منابع برنامه‌نویسی و دانلود">
-              </datalist>
-            </label>
-          </div>
-          <div class="form-row">
-            <label>آیکون یا ایموجی <input type="text" name="icon" value="⚡"></label>
-            <label>ترتیب نمایش <input type="number" name="sort_order" value="0"></label>
-          </div>
-          <label>توضیح کوتاه <textarea name="description" rows="2" placeholder="معرفی کوتاه از این ابزار..."></textarea></label>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-sm">+ ثبت / به‌روزرسانی منبع</button>
-            <button type="button" class="btn btn-ghost btn-sm hidden" id="btnCancelResourceEdit">انصراف از ویرایش</button>
-          </div>
-        </form>
-        <div class="resource-admin-list stack" style="margin-top: 0.75rem;">
-          ${resources.map((r) => {
-            const safeUrl = sanitizeHttpUrl(r.url) ?? '#';
-            return `
-            <div class="stage-row" data-res-id="${r.id}">
-              <div class="stage-info">
-                <strong>${e(r.icon || '🔗')} ${e(r.title)} <span class="tag tag-sm">${e(r.category)}</span></strong>
-                <small class="muted"><a href="${e(safeUrl)}" target="_blank" rel="noopener noreferrer" dir="ltr">${e(r.url)}</a>${r.description ? ` — ${e(r.description)}` : ''}</small>
-              </div>
-              <div class="stage-meta">
-                <button type="button" class="btn btn-outline btn-sm btn-edit-resource"
-                  data-id="${r.id}" data-section-id="${r.section_id ?? 2}" data-title="${e(r.title)}"
-                  data-url="${e(r.url)}" data-category="${e(r.category)}" data-icon="${e(r.icon || '⚡')}"
-                  data-order="${r.sort_order}" data-desc="${e(r.description || '')}">ویرایش</button>
-                <button type="button" class="btn btn-ghost btn-sm btn-del-resource" data-id="${r.id}" title="حذف منبع">✕</button>
-              </div>
-            </div>`;
-          }).join('')}
-        </div>
-      </div>
-    </section>
+    ${renderResourcesTab(resources, sections, currentTab === 'tab-resources')}
 
     <section id="tab-analytics" class="admin-panel ${currentTab === 'tab-analytics' ? 'active' : ''}" role="tabpanel">
       <div class="card stack">

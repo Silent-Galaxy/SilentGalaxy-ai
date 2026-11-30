@@ -149,6 +149,7 @@ a { color: inherit; text-decoration: none; }
   border-color: color-mix(in srgb, var(--md-danger) 35%, transparent);
 }
 .btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.65; cursor: wait; transform: none; box-shadow: none; }
 :focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
 
 /* Hero */
@@ -305,6 +306,8 @@ a { color: inherit; text-decoration: none; }
 }
 .section-toolbar .search-box-wrap { margin-top: 0; width: min(360px, 100%); flex: 1 1 250px; }
 .section-toolbar .pill-bar { flex: 0 1 auto; }
+.section-toolbar-pills { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; max-width: 100%; }
+.sort-pill-bar .pill-btn { padding: 0.4rem 0.85rem; font-size: 0.82rem; }
 .showcase-bar {
   margin-top: 1.45rem;
   padding: 0.95rem 1.2rem;

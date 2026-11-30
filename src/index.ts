@@ -2,6 +2,7 @@ import { apiPost } from '../admin/controller/api';
 import { loginGet, loginPost, logoutPost, setupGet, setupPost } from '../admin/controller/auth';
 import { dashboardGet, dashboardPost } from '../admin/controller/dashboard';
 import { getAnalyticsStats, recordOutboundClick } from '../admin/model/analytics';
+import { reactToResource } from '../admin/model/resource';
 import { homeIndex, homeMedia } from '../catalog/controller/home';
 import { Router } from '../system/engine/router';
 import { jsonRes, redirectRes } from '../system/library/html';
@@ -57,6 +58,20 @@ const router = new Router()
 
       await ctx.env.DB.prepare('UPDATE projects SET reactions = ? WHERE id = ?').bind(JSON.stringify(reacts), pid).run();
       return jsonRes({ ok: true, reactions: reacts });
+    } catch {
+      return jsonRes({ ok: false }, 400);
+    }
+  })
+  .post('/api/react-resource', async (ctx) => {
+    try {
+      const allowed = new Set(['❤️', '🚀', '🔥', '⭐']);
+      const body = (await ctx.req.json()) as { resource_id?: number; reaction?: string };
+      const rid = Number(body.resource_id || 0);
+      const reactType = String(body.reaction || '').trim();
+      if (rid <= 0 || !allowed.has(reactType)) return jsonRes({ ok: false }, 400);
+      const reactions = await reactToResource(ctx.env.DB, rid, reactType);
+      if (!reactions) return jsonRes({ ok: false }, 404);
+      return jsonRes({ ok: true, reactions });
     } catch {
       return jsonRes({ ok: false }, 400);
     }

@@ -51,6 +51,8 @@ export interface CuratedResource {
   category: string;
   icon: string | null;
   sort_order: number;
+  is_featured?: number;
+  reactions?: string | null;
   created_at: string;
 }
 
@@ -106,6 +108,7 @@ export interface ProjectView {
   emoji: string | null;
   reactions: string | null;
   section_id: number | null;
+  created_at?: string | null;
 }
 
 export interface ProjectMetrics {

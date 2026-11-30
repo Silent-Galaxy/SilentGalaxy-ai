@@ -41,7 +41,7 @@ export function renderLayout(opts: PageShellOptions): string {
   const cls = opts.bodyClass ? ` class="${e(opts.bodyClass)}"` : '';
   const csrf = opts.bodyCsrf ? ` data-csrf="${e(opts.bodyCsrf)}"` : '';
   const script = opts.withScript !== false
-    ? `${renderFontScripts()}\n  ${renderDisplayScripts()}\n  <script src="/assets/js/pointer-effects.js?v=5" defer></script>\n  <script src="/assets/js/motion.js?v=3" defer></script>\n  <script src="/assets/js/showcase.js?v=1" defer></script>\n  <script src="/assets/js/clock.js?v=2" defer></script>\n  <script src="/assets/js/app.js?v=23" defer></script>`
+    ? `${renderFontScripts()}\n  ${renderDisplayScripts()}\n  <script src="/assets/js/pointer-effects.js?v=5" defer></script>\n  <script src="/assets/js/motion.js?v=3" defer></script>\n  <script src="/assets/js/showcase.js?v=2" defer></script>\n  <script src="/assets/js/clock.js?v=2" defer></script>\n  <script src="/assets/js/app.js?v=25" defer></script>`
     : '';
   const rawIcon = (opts.siteIcon || '🌌').replace(/[<>&"']/g, '');
   const favicon = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text y="52" font-size="52">${rawIcon}</text></svg>`)}`;
@@ -55,7 +55,8 @@ export function renderLayout(opts: PageShellOptions): string {
   <link rel="icon" href="${favicon}">
   ${renderDisplayHeadAssets()}
   ${renderFontHeadAssets()}
-  <link rel="stylesheet" href="/assets/css/style.css?v=26">\n  <link rel="stylesheet" href="/assets/css/motion.css?v=4">
+  <link rel="stylesheet" href="/assets/css/style.css?v=27">\n  <link rel="stylesheet" href="/assets/css/motion.css?v=4">
+  ${opts.bodyCsrf ? '<link rel="stylesheet" href="/assets/css/admin-resources.css?v=1">' : ''}
   ${renderDisplayFouchGuard()}
 </head>
 <body${cls}${csrf}>
@@ -77,6 +78,7 @@ export function renderLayout(opts: PageShellOptions): string {
     </div>
   </dialog>` : ''}
   ${script}
+  ${opts.withScript !== false && opts.bodyCsrf ? '<script src="/assets/js/admin-resources.js?v=1" defer></script>' : ''}
 </body>
 </html>`;
 }

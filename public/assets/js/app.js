@@ -53,6 +53,11 @@
     showcaseCollapse: 'Show less ▴', resSearchPh: '🔍 Search tools, bots, and descriptions...', emptyResourcesFiltered: 'No matching tools or resources found.',
     copyBtn: '📋 Copy',
     gtReset: 'Reset to Original (Persian)',
+    sortDefault: 'Default',
+    sortMostLiked: '❤️ Most Liked',
+    sortNewest: '🕒 Newest',
+    sortFeatured: '⭐ Featured',
+    featuredBadge: '⭐ Featured',
   };
 
   const SECTION_EN_MAP = {
@@ -389,20 +394,23 @@
     }
     if (btn.classList.contains('btn-reaction')) {
       const bar = btn.closest('.project-reactions-bar');
-      const pid = bar?.dataset.projectId, reactType = btn.dataset.reaction;
-      if (!pid || !reactType) return;
+      const rid = bar?.dataset.resourceId, pid = bar?.dataset.projectId, reactType = btn.dataset.reaction;
+      if ((!rid && !pid) || !reactType) return;
       try {
-        const res = await fetch('/api/react-project', {
+        const res = await fetch(rid ? '/api/react-resource' : '/api/react-project', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ project_id: Number(pid), reaction: reactType }),
+          body: JSON.stringify(rid ? { resource_id: Number(rid), reaction: reactType } : { project_id: Number(pid), reaction: reactType }),
         });
         const data = await res.json();
         if (data.ok && data.reactions) {
+          let totalLikes = 0;
           $$('.btn-reaction', bar).forEach((b) => {
-            const c = $('.react-count', b);
-            if (c && typeof data.reactions[b.dataset.reaction] === 'number') c.textContent = String(data.reactions[b.dataset.reaction]);
+            const c = $('.react-count', b), val = data.reactions[b.dataset.reaction];
+            if (typeof val === 'number') { totalLikes += Math.max(0, val); if (c) c.textContent = String(val); }
           });
+          const card = bar.closest('.project-card');
+          if (card) card.dataset.likes = String(totalLikes);
         }
       } catch {}
       return;
@@ -456,64 +464,12 @@
       finally { btn.disabled = false; btn.textContent = '⚡ واکشی گیت‌هاب'; }
       return;
     }
-    if (btn.classList.contains('btn-edit-section')) {
-      const f = $('#sectionForm');
-      if (!f) return;
-      f.id.value = btn.dataset.id || '0';
-      f.title.value = btn.dataset.title || '';
-      f.subtitle.value = btn.dataset.subtitle || '';
-      f.icon.value = btn.dataset.icon || '🚀';
-      f.kind.value = btn.dataset.kind || 'projects';
-      f.sort_order.value = btn.dataset.order || '1';
-      f.is_visible.checked = btn.dataset.visible === '1';
-      $('#btnCancelSectionEdit')?.classList.remove('hidden');
-      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    if (btn.id === 'btnCancelSectionEdit') {
-      const f = $('#sectionForm');
-      f?.reset();
-      if (f) f.id.value = '0';
-      btn.classList.add('hidden');
-      return;
-    }
     if (btn.classList.contains('btn-del-section')) {
       if (!confirm('آیا از حذف این بخش مطمئن هستید؟')) return;
       try {
         await apiPost({ action: 'delete_section', id: Number(btn.dataset.id) });
         showSnackbar('بخش حذف شد.');
         setTimeout(() => location.reload(), 450);
-      } catch (err) { showSnackbar(err.message, true); }
-      return;
-    }
-    if (btn.classList.contains('btn-edit-resource')) {
-      const f = $('#resourceForm');
-      if (!f) return;
-      f.id.value = btn.dataset.id || '0';
-      if (f.section_id) f.section_id.value = btn.dataset.sectionId || '2';
-      f.title.value = btn.dataset.title || '';
-      f.url.value = btn.dataset.url || '';
-      f.category.value = btn.dataset.category || '';
-      f.icon.value = btn.dataset.icon || '⚡';
-      f.sort_order.value = btn.dataset.order || '0';
-      f.description.value = btn.dataset.desc || '';
-      $('#btnCancelResourceEdit')?.classList.remove('hidden');
-      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-    if (btn.id === 'btnCancelResourceEdit') {
-      const f = $('#resourceForm');
-      f?.reset();
-      if (f) f.id.value = '0';
-      btn.classList.add('hidden');
-      return;
-    }
-    if (btn.classList.contains('btn-del-resource')) {
-      if (!confirm('آیا از حذف این منبع مطمئن هستید؟')) return;
-      try {
-        await apiPost({ action: 'delete_resource', id: Number(btn.dataset.id) });
-        btn.closest('.stage-row')?.remove();
-        showSnackbar('منبع حذف شد.');
       } catch (err) { showSnackbar(err.message, true); }
       return;
     }
@@ -546,36 +502,6 @@
 
   document.addEventListener('submit', async (e) => {
     const form = e.target;
-    if (form.id === 'sectionForm') {
-      e.preventDefault();
-      const fd = new FormData(form);
-      try {
-        await apiPost({
-          action: 'save_section', id: Number(fd.get('id') || 0),
-          title: String(fd.get('title') || ''), subtitle: String(fd.get('subtitle') || ''),
-          icon: String(fd.get('icon') || ''), kind: String(fd.get('kind') || 'projects'),
-          sort_order: Number(fd.get('sort_order') || 0), is_visible: fd.get('is_visible') ? 1 : 0,
-        });
-        showSnackbar('بخش با موفقیت ذخیره شد.');
-        setTimeout(() => location.reload(), 450);
-      } catch (err) { showSnackbar(err.message, true); }
-      return;
-    }
-    if (form.id === 'resourceForm') {
-      e.preventDefault();
-      const fd = new FormData(form);
-      try {
-        await apiPost({
-          action: 'save_resource', id: Number(fd.get('id') || 0), section_id: Number(fd.get('section_id') || 2),
-          title: String(fd.get('title') || ''), url: String(fd.get('url') || ''),
-          category: String(fd.get('category') || ''), description: String(fd.get('description') || ''),
-          icon: String(fd.get('icon') || ''), sort_order: Number(fd.get('sort_order') || 0),
-        });
-        showSnackbar('منبع با موفقیت ذخیره شد.');
-        setTimeout(() => location.reload(), 450);
-      } catch (err) { showSnackbar(err.message, true); }
-      return;
-    }
     if (form.classList.contains('add-stage-form')) {
       e.preventDefault();
       const card = form.closest('.admin-project'), fd = new FormData(form);

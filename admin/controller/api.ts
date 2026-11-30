@@ -29,19 +29,23 @@ export async function apiPost(ctx: AppContext): Promise<Response> {
     }
     if (action === 'save_resource') {
       const title = String(body.title ?? '').trim();
-      const url = String(body.url ?? '').trim();
+      const rawUrl = String(body.url ?? '').trim();
+      const url = rawUrl && !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawUrl) && /^[^\s/]+\.[^\s]{2,}/.test(rawUrl)
+        ? `https://${rawUrl}`
+        : rawUrl;
       if (!title || !url) throw new Error('عنوان و لینک ابزار/منبع الزامی است.');
-      await saveResource(ctx.env.DB, {
+      const resource = await saveResource(ctx.env.DB, {
         id: Number(body.id ?? 0) || 0,
         section_id: Number(body.section_id ?? 2) || 2,
         title,
         url,
         description: String(body.description ?? '').trim(),
         category: String(body.category ?? 'هوش مصنوعی و ابزارها').trim() || 'هوش مصنوعی و ابزارها',
-        icon: String(body.icon ?? '✨').trim(),
+        icon: String(body.icon ?? '⚡').trim() || '⚡',
         sort_order: Number(body.sort_order ?? 0) || 0,
+        is_featured: body.is_featured === true || body.is_featured === 1 || body.is_featured === '1' ? 1 : 0,
       });
-      return jsonRes({ ok: true });
+      return jsonRes({ ok: true, resource });
     }
     if (action === 'delete_resource') {
       await deleteResource(ctx.env.DB, Number(body.id ?? 0));

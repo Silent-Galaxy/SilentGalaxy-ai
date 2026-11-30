@@ -6,7 +6,7 @@ import { catalogLang } from '../language/fa';
 /** Centralized Material Design 3 progressive disclosure limits per section type */
 const SHOWCASE_CONFIG = {
   projects: { initialVisible: 3, stepCount: 3 },
-  resources: { initialVisible: 3, stepCount: 3 },
+  resources: { initialVisible: 3, stepCount: 3, initialCategories: 2, categoryStep: 2 },
   connect: { initialVisible: 6, stepCount: 6 },
 } as const;
 
@@ -38,6 +38,34 @@ function renderShowcaseControls(opts: {
 
 const EMOJIS = ['🚀', '⚡', '🪐', '🛡️', '🌐', '💎', '🤖', '📦', '🧠', '🔮', '⚙️', '🎨', '📱', '🔥', '✨'];
 
+const REACTION_EMOJIS = ['❤️', '🚀', '🔥', '⭐'] as const;
+
+function parseReactionsMeta(raw: string | null | undefined): { reacts: Record<string, number>; totalLikes: number } {
+  let reacts: Record<string, number> = {};
+  try { reacts = JSON.parse(raw || '{}'); } catch {}
+  const totalLikes = REACTION_EMOJIS.reduce((sum, key) => sum + Math.max(0, Number(reacts[key] || 0)), 0);
+  return { reacts, totalLikes };
+}
+
+function renderReactionsBar(kind: 'project' | 'resource', id: number, reacts: Record<string, number>): string {
+  const attr = kind === 'resource' ? `data-resource-id="${id}"` : `data-project-id="${id}"`;
+  return `
+    <div class="project-reactions-bar notranslate" ${attr}>
+      ${REACTION_EMOJIS.map((r) => `<button type="button" class="btn-reaction" data-reaction="${r}"><span>${r}</span><strong class="react-count">${reacts[r] || 0}</strong></button>`).join('')}
+    </div>`;
+}
+
+function renderSortPillBar(kind: 'proj' | 'res', includeFeatured: boolean): string {
+  const cls = kind === 'res' ? 'res-sort-btn' : 'proj-sort-btn';
+  const attr = kind === 'res' ? 'data-res-sort' : 'data-proj-sort';
+  const btns = `
+    <button type="button" class="pill-btn ${cls} active" ${attr}="default" data-i18n="sortDefault">پیش‌فرض</button>
+    <button type="button" class="pill-btn ${cls}" ${attr}="most_liked" data-i18n="sortMostLiked">❤️ بیشترین لایک</button>
+    <button type="button" class="pill-btn ${cls}" ${attr}="newest" data-i18n="sortNewest">🕒 جدیدترین</button>
+    ${includeFeatured ? `<button type="button" class="pill-btn ${cls}" ${attr}="featured" data-i18n="sortFeatured">⭐ منتخب</button>` : ''}`;
+  return pillBar(null, 'مرتب‌سازی نمایش', btns, `tonal sort-pill-bar ${kind}-sort-bar`);
+}
+
 function getProjectEmoji(title: string, tech: string): string {
   const s = `${title} ${tech}`.toLowerCase();
   if (s.includes('قرآن') || s.includes('quran') || s.includes('کتاب')) return '📖';
@@ -62,8 +90,7 @@ function renderProjectCard(p: ProjectView, collapsed = false): string {
   const demo = sanitizeHttpUrl(p.demo_url);
   const emoji = p.emoji || getProjectEmoji(p.title, p.tech_stack || '');
 
-  let reacts: Record<string, number> = {};
-  try { reacts = JSON.parse(p.reactions || '{}'); } catch {}
+  const { reacts, totalLikes } = parseReactionsMeta(p.reactions);
 
   const previewStages = p.stages.slice(0, 2);
   const roadmapPreview = p.stages.length
@@ -89,7 +116,7 @@ function renderProjectCard(p: ProjectView, collapsed = false): string {
     </template>` : '';
 
   return `
-    <article class="card project-card project-item-card${collapsed ? ' showcase-collapsed' : ''}" data-status="${e(p.status)}" data-fork="${p.is_fork}" data-featured="${p.is_featured}" data-search="${e(`${p.title} ${p.tech_stack || ''} ${p.summary}`.toLowerCase())}">
+    <article class="card project-card project-item-card${collapsed ? ' showcase-collapsed' : ''}" data-id="${p.id}" data-status="${e(p.status)}" data-fork="${p.is_fork}" data-featured="${p.is_featured}" data-likes="${totalLikes}" data-created="${e(p.created_at || '')}" data-search="${e(`${p.title} ${p.tech_stack || ''} ${p.summary}`.toLowerCase())}">
       <div class="project-banner">
         <div class="banner-icon-wrap notranslate" aria-hidden="true">${e(emoji)}</div>
         <div class="banner-meta">
@@ -121,9 +148,7 @@ function renderProjectCard(p: ProjectView, collapsed = false): string {
             ${demo ? `<a href="${e(demo)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-i18n="demoBtn">${t.demoBtn}</a>` : ''}
             <button type="button" class="btn btn-ghost btn-sm project-read-more" data-i18n="detailsBtn">${t.detailsBtn} ↙</button>
           </div>
-          <div class="project-reactions-bar notranslate" data-project-id="${p.id}">
-            ${(['❤️', '🚀', '🔥', '⭐'] as const).map((r) => `<button type="button" class="btn-reaction" data-reaction="${r}"><span>${r}</span><strong class="react-count">${reacts[r] || 0}</strong></button>`).join('')}
-          </div>
+          ${renderReactionsBar('project', p.id, reacts)}
         </div>
         <template class="project-full-desc">${nl2br(p.description || p.summary)}</template>
         <template class="project-full-tags">${techs.map((tag) => `<span class="tag tag-sm">${e(tag)}</span>`).join('')}</template>
@@ -135,11 +160,18 @@ function renderProjectCard(p: ProjectView, collapsed = false): string {
 function renderResourceCard(r: CuratedResource, collapsed = false): string {
   const safeUrl = sanitizeHttpUrl(r.url) ?? '#';
   const searchMeta = `${r.title} ${r.category} ${r.description || ''}`.toLowerCase();
+  const { reacts, totalLikes } = parseReactionsMeta(r.reactions);
+  const isFeatured = Number(r.is_featured || 0) === 1 ? 1 : 0;
   return `
-    <article class="card project-card resource-card${collapsed ? ' showcase-collapsed' : ''}" data-category="${e(r.category)}" data-search="${e(searchMeta)}">
+    <article class="card project-card resource-card${collapsed ? ' showcase-collapsed' : ''}" data-id="${r.id}" data-category="${e(r.category)}" data-featured="${isFeatured}" data-likes="${totalLikes}" data-order="${r.sort_order}" data-created="${e(r.created_at || '')}" data-search="${e(searchMeta)}">
       <div class="project-banner">
         <div class="banner-icon-wrap notranslate" aria-hidden="true">${e(r.icon || '⚡')}</div>
-        <div class="banner-meta"><span class="status-pill">${e(r.category)}</span></div>
+        <div class="banner-meta">
+          <div class="banner-pills">
+            ${isFeatured ? '<span class="status-pill status-completed" data-i18n="featuredBadge">⭐ منتخب</span>' : ''}
+            <span class="status-pill">${e(r.category)}</span>
+          </div>
+        </div>
       </div>
       <div class="project-body">
         <h3 dir="auto">${e(r.title)}</h3>
@@ -151,6 +183,7 @@ function renderResourceCard(r: CuratedResource, collapsed = false): string {
               data-title="${e(r.title)}" data-url="${e(safeUrl)}" data-desc="${e(r.description || '')}"
               data-cat="${e(r.category)}" data-icon="${e(r.icon || '⚡')}">جزئیات و راهنما ↙</button>
           </div>
+          ${renderReactionsBar('resource', r.id, reacts)}
         </div>
       </div>
     </article>`;
@@ -178,7 +211,10 @@ function renderProjectSection(sec: SectionItem, secProjects: ProjectView[]): str
       </div>
       ${totalCount ? `
       <div class="section-toolbar">
-        ${pillBar(null, t.filterAria, filterBtns, 'filters')}
+        <div class="section-toolbar-pills">
+          ${pillBar(null, t.filterAria, filterBtns, 'filters')}
+          ${renderSortPillBar('proj', false)}
+        </div>
         <div class="search-box-wrap"><input type="search" class="project-search-input section-search-input" data-i18n-ph="searchPh" placeholder="🔍 جستجو در نام، تکنولوژی‌ها و توضیحات..."></div>
       </div>
       <div class="projects-grid">${cardsHtml}</div>
@@ -190,7 +226,7 @@ function renderProjectSection(sec: SectionItem, secProjects: ProjectView[]): str
 
 function renderResourceSection(sec: SectionItem, secResources: CuratedResource[]): string {
   if (!secResources.length) return '';
-  const { initialVisible, stepCount } = SHOWCASE_CONFIG.resources;
+  const { initialVisible, stepCount, initialCategories, categoryStep } = SHOWCASE_CONFIG.resources;
   const byCat = new Map<string, CuratedResource[]>();
   for (const r of secResources) {
     const list = byCat.get(r.category) ?? [];
@@ -212,15 +248,25 @@ function renderResourceSection(sec: SectionItem, secResources: CuratedResource[]
         </div>
       </div>
       <div class="section-toolbar">
-        ${catFilterBtns ? pillBar(null, 'فیلتر دسته‌بندی منابع', catFilterBtns, 'filters res-filters') : ''}
+        <div class="section-toolbar-pills">
+          ${catFilterBtns ? pillBar(null, 'فیلتر دسته‌بندی منابع', catFilterBtns, 'filters res-filters') : ''}
+          ${renderSortPillBar('res', true)}
+        </div>
         <div class="search-box-wrap"><input type="search" class="res-search-input section-search-input" data-i18n-ph="resSearchPh" placeholder="🔍 جستجو در ابزارها، ربات‌ها و توضیحات..."></div>
       </div>
-      ${Array.from(byCat.entries()).map(([cat, items]) => `
-        <div class="resource-category-group" data-category="${e(cat)}" data-showcase-group data-showcase-item=".resource-card" data-initial-visible="${initialVisible}" data-step-count="${stepCount}" data-visible-limit="${initialVisible}" data-expanded-all="0" data-unit-key="unitResources" data-unit-fa="مورد">
-          <h3 class="resource-category-head">✦ ${e(cat)} <span class="tag tag-sm notranslate">${items.length}</span></h3>
-          <div class="projects-grid">${items.map((item, idx) => renderResourceCard(item, idx >= initialVisible)).join('')}</div>
-          ${renderShowcaseControls({ total: items.length, initial: initialVisible, step: stepCount, unitFa: 'مورد', unitKey: 'unitResources' })}
-        </div>`).join('')}
+      <div class="resource-categories-container" data-showcase-group data-showcase-item=".resource-category-group" data-initial-visible="${initialCategories}" data-step-count="${categoryStep}" data-visible-limit="${initialCategories}" data-expanded-all="0" data-unit-key="unitCategories" data-unit-fa="دسته‌بندی">
+        ${Array.from(byCat.entries()).map(([cat, items], catIdx) => `
+          <div class="resource-category-group${catIdx >= initialCategories ? ' showcase-collapsed' : ''}" data-category="${e(cat)}" data-showcase-group data-showcase-item=".resource-card" data-initial-visible="${initialVisible}" data-step-count="${stepCount}" data-visible-limit="${initialVisible}" data-expanded-all="0" data-unit-key="unitResources" data-unit-fa="مورد">
+            <h3 class="resource-category-head">✦ ${e(cat)} <span class="tag tag-sm notranslate">${items.length}</span></h3>
+            <div class="projects-grid">${items.map((item, idx) => renderResourceCard(item, idx >= initialVisible)).join('')}</div>
+            ${renderShowcaseControls({ total: items.length, initial: initialVisible, step: stepCount, unitFa: 'مورد', unitKey: 'unitResources' })}
+          </div>`).join('')}
+        ${renderShowcaseControls({ total: categories.length, initial: initialCategories, step: categoryStep, unitFa: 'دسته‌بندی', unitKey: 'unitCategories' })}
+      </div>
+      <div class="resource-flat-showcase hidden" data-showcase-group data-showcase-item=".resource-card" data-initial-visible="${initialVisible}" data-step-count="${stepCount}" data-visible-limit="${initialVisible}" data-expanded-all="0" data-unit-key="unitResources" data-unit-fa="مورد">
+        <div class="projects-grid resource-flat-grid"></div>
+        ${renderShowcaseControls({ total: secResources.length, initial: initialVisible, step: stepCount, unitFa: 'مورد', unitKey: 'unitResources' })}
+      </div>
       <div class="card empty-state empty-filter-state hidden" data-i18n="emptyResourcesFiltered">موردی مطابق با جستجو یا فیلتر شما یافت نشد.</div>
     </section>`;
 }
