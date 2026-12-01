@@ -2,23 +2,25 @@ import type { AppContext } from '../../system/engine/router';
 import { htmlRes } from '../../system/library/html';
 import { getAnalyticsStats, recordVisit } from '../../admin/model/analytics';
 import { getAllResources } from '../../admin/model/resource';
+import { createEmptySnapshot, getCachedMarketSnapshot } from '../../system/library/market-rates';
 import { getMediaById, getProjectsWithStages, getResumeProfile, getVisibleSections } from '../model/portfolio';
 import { renderHomePage } from '../view/home';
 
 export async function homeIndex(ctx: AppContext): Promise<Response> {
-  const [visitCookie, profile, projects, resources, sections, stats] = await Promise.all([
+  const [visitCookie, profile, projects, resources, sections, stats, cachedMarket] = await Promise.all([
     recordVisit(ctx.env.DB, ctx.req).catch(() => null),
     getResumeProfile(ctx.env.DB),
     getProjectsWithStages(ctx.env.DB),
     getAllResources(ctx.env.DB),
     getVisibleSections(ctx.env.DB),
     getAnalyticsStats(ctx.env.DB),
+    getCachedMarketSnapshot(ctx.env.DB).catch(() => null),
   ]);
 
   const headers: Record<string, string> = { 'Cache-Control': 'private, no-store' };
   if (visitCookie) headers['Set-Cookie'] = visitCookie;
 
-  return htmlRes(renderHomePage(profile, projects, resources, sections, stats, ctx.session !== null), 200, headers);
+  return htmlRes(renderHomePage(profile, projects, resources, sections, stats, ctx.session !== null, cachedMarket?.snapshot ?? createEmptySnapshot()), 200, headers);
 }
 
 export async function homeMedia(ctx: AppContext): Promise<Response> {

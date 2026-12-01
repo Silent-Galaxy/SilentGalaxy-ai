@@ -274,3 +274,8 @@ html[data-size="xl"] { font-size: 20px; }
   will-change: transform, opacity;
 }
 .motion-preview-stage strong { font-size: 0.92rem; }
+
+html[data-show-market="0"] #marketDock,
+html[data-show-ticker="0"] #marketTickerBar,
+html[data-show-clock="0"] .m3-time-dock,
+html[data-show-stats="0"] .live-status-bar { display: none !important; }

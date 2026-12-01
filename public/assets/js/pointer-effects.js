@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const GLOW_SELECTOR = '.card, .kpi-box, .connect-card, .stage-row, .stage-item, .roadmap-box, .font-card, .live-status-item, .link-builder, .showcase-bar, .m3-time-dock, .m3-clock-card, .m3-cal-card';
-  const RIPPLE_SELECTOR = '.btn, .pill-btn, .connect-card, .btn-reaction, .font-card, .btn-skills-more, .btn-expand-resources, .chip-suggest, .sg-scroll-fab, .m3-clock-card, .m3-cal-card';
+  const GLOW_SELECTOR = '.card, .kpi-box, .connect-card, .stage-row, .stage-item, .roadmap-box, .font-card, .live-status-item, .link-builder, .showcase-bar, .m3-time-dock, .m3-clock-card, .m3-cal-card, .m3-market-dock, .m3-market-card, .m3-metal-box, .m3-crypto-tile, .m3-ticker-bar';
+  const RIPPLE_SELECTOR = '.btn, .pill-btn, .connect-card, .btn-reaction, .font-card, .btn-skills-more, .btn-expand-resources, .chip-suggest, .sg-scroll-fab, .m3-clock-card, .m3-cal-card, .m3-market-src-chip, .m3-ticker-chip, .m3-mini-chart-btn';
   const PROXIMITY_PX = 140;
   const IDLE_DELAY_MS = 2200;
   const AMBIENT_FRAME_MS = 32;

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const REVEAL_SELECTOR = '.hero, .section-head, .project-card, .resource-card, .connect-shell, .connect-card, .auth-card, .admin-project';
+  const REVEAL_SELECTOR = '.hero, .section-head, .project-card, .resource-card, .connect-shell, .connect-card, .auth-card, .admin-project, .m3-market-card';
   const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const canAnimate = () => !reduceMotionQuery.matches;
   const topbar = document.querySelector('.topbar');

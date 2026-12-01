@@ -41,12 +41,12 @@ export function renderLayout(opts: PageShellOptions): string {
   const cls = opts.bodyClass ? ` class="${e(opts.bodyClass)}"` : '';
   const csrf = opts.bodyCsrf ? ` data-csrf="${e(opts.bodyCsrf)}"` : '';
   const script = opts.withScript !== false
-    ? `${renderFontScripts()}\n  ${renderDisplayScripts()}\n  <script src="/assets/js/pointer-effects.js?v=7" defer></script>\n  <script src="/assets/js/motion.js?v=3" defer></script>\n  <script src="/assets/js/showcase.js?v=2" defer></script>\n  <script src="/assets/js/clock.js?v=3" defer></script>\n  <script src="/assets/js/app.js?v=28" defer></script>`
+    ? `${renderFontScripts()}\n  ${renderDisplayScripts()}\n  <script src="/assets/js/pointer-effects.js?v=9" defer></script>\n  <script src="/assets/js/motion.js?v=4" defer></script>\n  <script src="/assets/js/showcase.js?v=2" defer></script>\n  <script src="/assets/js/clock.js?v=3" defer></script>\n  <script src="/assets/js/market-charts.js?v=1" defer></script>\n  <script src="/assets/js/market-rates.js?v=5" defer></script>\n  <script src="/assets/js/app.js?v=32" defer></script>`
     : '';
   const rawIcon = (opts.siteIcon || '🌌').replace(/[<>&"']/g, '');
   const favicon = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text y="52" font-size="52">${rawIcon}</text></svg>`)}`;
   return `<!DOCTYPE html>
-<html lang="fa" dir="rtl" data-theme="${DISPLAY_DEFAULTS.theme}" data-accent="${DISPLAY_DEFAULTS.accent}" data-font="${DISPLAY_DEFAULTS.font}" data-size="${DISPLAY_DEFAULTS.size}" data-motion="${DISPLAY_DEFAULTS.motionLevel}" data-ambient="${DISPLAY_DEFAULTS.ambientMode}">
+<html lang="fa" dir="rtl" data-theme="${DISPLAY_DEFAULTS.theme}" data-accent="${DISPLAY_DEFAULTS.accent}" data-font="${DISPLAY_DEFAULTS.font}" data-size="${DISPLAY_DEFAULTS.size}" data-motion="${DISPLAY_DEFAULTS.motionLevel}" data-ambient="${DISPLAY_DEFAULTS.ambientMode}" data-show-market="${DISPLAY_DEFAULTS.showMarket}" data-show-ticker="${DISPLAY_DEFAULTS.showTicker}" data-show-clock="${DISPLAY_DEFAULTS.showClock}" data-show-stats="${DISPLAY_DEFAULTS.showStats}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -55,7 +55,7 @@ export function renderLayout(opts: PageShellOptions): string {
   <link rel="icon" href="${favicon}">
   ${renderDisplayHeadAssets()}
   ${renderFontHeadAssets()}
-  <link rel="stylesheet" href="/assets/css/style.css?v=31">\n  <link rel="stylesheet" href="/assets/css/motion.css?v=6">
+  <link rel="stylesheet" href="/assets/css/style.css?v=36">\n  <link rel="stylesheet" href="/assets/css/market.css?v=1">\n  <link rel="stylesheet" href="/assets/css/motion.css?v=6">
   ${opts.bodyCsrf ? '<link rel="stylesheet" href="/assets/css/admin-resources.css?v=2">' : ''}
   ${renderDisplayFouchGuard()}
 </head>

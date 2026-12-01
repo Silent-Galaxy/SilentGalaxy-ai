@@ -23,6 +23,13 @@
     dlgAmbientMode: 'Ambient Glow Pattern', ambientOrbit: '🌀 Orbit', ambientBreathe: '🫧 Breathe',
     ambientWave: '🌊 Wave', ambientRandom: '✨ Random', ambientOff: '⏸ Off',
     dlgAmbientSpeed: 'Ambient Glow Speed',
+    dlgTabSections: '🧩 Sections',
+    dlgShowMarket: '📊 Live Market & Key Rates',
+    dlgShowTicker: '📈 Live Price Ticker Bar (Hidden by default)',
+    dlgShowClock: '🕒 Live Clock & Calendar',
+    dlgShowStats: '📡 Live Visitor Stats Bar',
+    secShow: 'Show',
+    secHide: 'Hide',
   };
 
   const ENUM_SETS = {
@@ -32,6 +39,10 @@
     clockFormat: new Set(['24h', '12h']),
     motionLevel: new Set(['full', 'off']),
     ambientMode: new Set(['orbit', 'breathe', 'wave', 'random', 'off']),
+    showMarket: new Set(['1', '0']),
+    showTicker: new Set(['1', '0']),
+    showClock: new Set(['1', '0']),
+    showStats: new Set(['1', '0']),
   };
   const PREF_CONTROLS = [
     ['theme', 'data-pref-theme', 'prefTheme'],
@@ -43,20 +54,26 @@
     ['clockFormat', 'data-pref-clockfmt', 'prefClockfmt'],
     ['motionLevel', 'data-pref-motion', 'prefMotion'],
     ['ambientMode', 'data-pref-ambient', 'prefAmbient'],
+    ['showMarket', 'data-pref-show-market', 'prefShowMarket'],
+    ['showTicker', 'data-pref-show-ticker', 'prefShowTicker'],
+    ['showClock', 'data-pref-show-clock', 'prefShowClock'],
+    ['showStats', 'data-pref-show-stats', 'prefShowStats'],
   ];
   const TIME_PREFS = new Set(['timeMode', 'calendarMode', 'clockFormat']);
   const DEF_PREFS = {
-    v: 3, theme: 'dark', accent: 'cyan', brightness: 100, font: DEFAULT_FONT, size: 'xl',
+    v: 4, theme: 'dark', accent: 'cyan', brightness: 100, font: DEFAULT_FONT, size: 'xl',
     timeMode: 'tehran', calendarMode: 'both', clockFormat: '24h',
     motionLevel: 'full', ambientMode: 'orbit', ambientSpeed: 1,
+    showMarket: '1', showTicker: '0', showClock: '1', showStats: '1',
   };
   let prefs = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem('sg_prefs') || 'null');
       if (!saved || typeof saved !== 'object') return { ...DEF_PREFS };
-      const next = { ...DEF_PREFS, ...saved, v: 3 };
+      const next = { ...DEF_PREFS, ...saved, v: 4 };
       if (!saved.v && saved.font === 'system') next.font = DEFAULT_FONT;
       if ((!saved.v || saved.v < 3) && (!saved.size || saved.size === 'md')) next.size = 'xl';
+      if (!saved.v || saved.v < 4) next.showTicker = '0';
       if (next.motionLevel === 'calm') next.motionLevel = 'full';
       for (const [k, set] of Object.entries(ENUM_SETS)) {
         if (!set.has(next[k])) next[k] = DEF_PREFS[k];
@@ -103,6 +120,10 @@
     prefs.ambientSpeed = speed;
     root.setAttribute('data-motion', prefs.motionLevel || 'full');
     root.setAttribute('data-ambient', prefs.ambientMode || 'orbit');
+    root.setAttribute('data-show-market', prefs.showMarket || '1');
+    root.setAttribute('data-show-ticker', prefs.showTicker || '0');
+    root.setAttribute('data-show-clock', prefs.showClock || '1');
+    root.setAttribute('data-show-stats', prefs.showStats || '1');
     localStorage.setItem('sg_prefs', JSON.stringify(prefs));
 
     PREF_CONTROLS.forEach(([key, attr]) => {

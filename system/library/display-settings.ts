@@ -12,21 +12,25 @@ export const DISPLAY_DEFAULTS = {
   motionLevel: 'full',
   ambientMode: 'orbit',
   ambientSpeed: 1,
+  showMarket: '1',
+  showTicker: '0',
+  showClock: '1',
+  showStats: '1',
 } as const;
 
 const segPillBar = (ariaLabel: string, buttons: string): string =>
   `<div class="pill-bar full-width tonal" role="group" aria-label="${e(ariaLabel)}"><span class="pill-indicator" aria-hidden="true"></span>${buttons}</div>`;
 
 export function renderDisplayHeadAssets(): string {
-  return '<link rel="stylesheet" href="/assets/css/display-settings.css?v=7">';
+  return '<link rel="stylesheet" href="/assets/css/display-settings.css?v=8">';
 }
 
 export function renderDisplayScripts(): string {
-  return '<script src="/assets/js/display-settings.js?v=6" defer></script>';
+  return '<script src="/assets/js/display-settings.js?v=8" defer></script>';
 }
 
 export function renderDisplayFouchGuard(): string {
-  return `<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem('sg_prefs')||'{}'),l=localStorage.getItem('sg_ui_lang');if(p.theme){r.setAttribute('data-theme',p.theme);r.classList.toggle('light',p.theme==='light');r.classList.toggle('dim',p.theme==='dim');}if(p.accent)r.setAttribute('data-accent',p.accent);var fn=p.font&&(!p.v&&p.font==='system'?'${DEFAULT_FONT_ID}':p.font);if(fn)r.setAttribute('data-font',fn);var sz=(!p.v||p.v<3)&&p.size==='md'?'xl':p.size;if(sz)r.setAttribute('data-size',sz);if(p.ambientMode)r.setAttribute('data-ambient',p.ambientMode);var ml=p.motionLevel==='calm'?'full':p.motionLevel;if(ml)r.setAttribute('data-motion',ml);if(l==='en'){r.lang='en';r.dir='ltr';}}catch(e){}})();</script>`;
+  return `<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem('sg_prefs')||'{}'),l=localStorage.getItem('sg_ui_lang');if(p.theme){r.setAttribute('data-theme',p.theme);r.classList.toggle('light',p.theme==='light');r.classList.toggle('dim',p.theme==='dim');}if(p.accent)r.setAttribute('data-accent',p.accent);var fn=p.font&&(!p.v&&p.font==='system'?'${DEFAULT_FONT_ID}':p.font);if(fn)r.setAttribute('data-font',fn);var sz=(!p.v||p.v<3)&&p.size==='md'?'xl':p.size;if(sz)r.setAttribute('data-size',sz);if(p.ambientMode)r.setAttribute('data-ambient',p.ambientMode);if(p.showMarket)r.setAttribute('data-show-market',p.showMarket);r.setAttribute('data-show-ticker',p.v>=4&&p.showTicker?p.showTicker:'0');if(p.showClock)r.setAttribute('data-show-clock',p.showClock);if(p.showStats)r.setAttribute('data-show-stats',p.showStats);var ml=p.motionLevel==='calm'?'full':p.motionLevel;if(ml)r.setAttribute('data-motion',ml);if(l==='en'){r.lang='en';r.dir='ltr';}}catch(e){}})();</script>`;
 }
 
 export function renderDisplaySettingsDialog(): string {
@@ -41,6 +45,7 @@ export function renderDisplaySettingsDialog(): string {
         <button type="button" class="pill-btn active" data-dlg-tab="dlg-appearance" role="tab" data-i18n="dlgTabAppearance">🎨 ظاهر و خوانایی</button>
         <button type="button" class="pill-btn" data-dlg-tab="dlg-time" role="tab" data-i18n="dlgTabTime">🕒 زمان و تقویم</button>
         <button type="button" class="pill-btn" data-dlg-tab="dlg-motion" role="tab" data-i18n="dlgTabMotion">✨ حرکت و هاله</button>
+        <button type="button" class="pill-btn" data-dlg-tab="dlg-sections" role="tab" data-i18n="dlgTabSections">🧩 بخش‌ها</button>
       </div>
       <div id="dlg-appearance" class="dlg-panel stack active" role="tabpanel">
         <div class="pref-row">
@@ -112,6 +117,24 @@ export function renderDisplaySettingsDialog(): string {
           <span class="pref-head"><span data-i18n="dlgAmbientSpeed">سرعت حرکت هاله</span><strong id="ambientSpeedVal" class="notranslate">1.0×</strong></span>
           <input type="range" id="ambientSpeedRange" class="m3-slider" min="0.4" max="2.2" step="0.2" value="1">
         </label>
+      </div>
+      <div id="dlg-sections" class="dlg-panel stack" role="tabpanel">
+        <div class="pref-row">
+          <span class="field-label" data-i18n="dlgShowMarket">📊 نرخ‌های لحظه‌ای بازار و کلید</span>
+          ${segPillBar('نمایش بخش بازار', '<button type="button" class="pill-btn" data-pref-show-market="1" data-i18n="secShow">نمایش</button><button type="button" class="pill-btn" data-pref-show-market="0" data-i18n="secHide">مخفی</button>')}
+        </div>
+        <div class="pref-row">
+          <span class="field-label" data-i18n="dlgShowTicker">📈 نوار قیمت زنده (پیش‌فرض مخفی)</span>
+          ${segPillBar('نمایش نوار قیمت', '<button type="button" class="pill-btn" data-pref-show-ticker="1" data-i18n="secShow">نمایش</button><button type="button" class="pill-btn" data-pref-show-ticker="0" data-i18n="secHide">مخفی</button>')}
+        </div>
+        <div class="pref-row">
+          <span class="field-label" data-i18n="dlgShowClock">🕒 ساعت و تقویم زنده</span>
+          ${segPillBar('نمایش ساعت و تقویم', '<button type="button" class="pill-btn" data-pref-show-clock="1" data-i18n="secShow">نمایش</button><button type="button" class="pill-btn" data-pref-show-clock="0" data-i18n="secHide">مخفی</button>')}
+        </div>
+        <div class="pref-row">
+          <span class="field-label" data-i18n="dlgShowStats">📡 نوار آمار بازدید زنده</span>
+          ${segPillBar('نمایش آمار بازدید', '<button type="button" class="pill-btn" data-pref-show-stats="1" data-i18n="secShow">نمایش</button><button type="button" class="pill-btn" data-pref-show-stats="0" data-i18n="secHide">مخفی</button>')}
+        </div>
       </div>
       <div class="m3-dialog-actions">
         <button type="button" id="resetDisplayPrefs" class="btn btn-outline btn-sm" data-i18n="dlgReset">بازنشانی پیش‌فرض</button>

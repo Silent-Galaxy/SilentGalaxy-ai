@@ -58,6 +58,30 @@
     sortNewest: '🕒 Newest',
     sortFeatured: '⭐ Featured',
     featuredBadge: '⭐ Featured',
+    marketTitle: 'Live Market & Key Rates',
+    marketUnitMg: '1 mg',
+    marketUnitGram: '1 gram',
+    marketDsTitle: 'TF2 Key (Toman)',
+    marketBuyLbl: 'Buy',
+    marketSellLbl: 'Sell',
+    marketDsVisit: 'View on DragonSteam ↗',
+    marketDgTitle: 'Digital Gold & Silver',
+    marketGoldLbl: '18K Melted Gold',
+    marketSilverLbl: '999 Fine Silver',
+    marketGoldVisit: 'Digital Gold ↗',
+    marketSilverVisit: 'Digital Silver ↗',
+    marketDgSource: '🏛️ Source: Tehran Gold & Jewelry Union suppliers & Iran Mercantile Exchange · Bank Kargoshaei custody',
+    marketTfTitle: 'TF2 Key (Crypto)',
+    marketTfVisit: 'Trade on TF2Crypto ↗',
+    marketCryptoSource: 'Crypto source: Nobitex & CoinGecko',
+    marketChartBtn: 'Charts',
+    marketChartTitle: '📈 Live Market Charts',
+    marketTickerTitle: 'Ticker',
+    marketDgVisit: 'Digikala Wealth ↗',
+    chartStatLow: 'Min',
+    chartStatAvg: 'Average',
+    chartStatHigh: 'Max',
+    chartStatChg: 'Change',
   };
 
   const SECTION_EN_MAP = {
@@ -180,7 +204,7 @@
 
     const langBar = $('#langPillBar');
     if (langBar) $$('.pill-btn', langBar).forEach((b) => b.classList.toggle('active', b.dataset.uiLang === uiLang));
-    window.SG_SHOWCASE?.syncAll?.(); window.SG_CLOCK?.sync?.();
+    window.SG_SHOWCASE?.syncAll?.(); window.SG_CLOCK?.sync?.(); window.SG_MARKET?.sync?.();
     requestAnimationFrame(() => syncAllPillBars(animate));
   };
 

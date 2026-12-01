@@ -1,5 +1,7 @@
 import { e, nl2br, parseLines, sanitizeHttpUrl, splitTags } from '../../system/library/html';
 import { kpiGrid, pillBar, renderLayout, siteTopbar } from '../../system/library/layout';
+import { createEmptySnapshot, type MarketSnapshot } from '../../system/library/market-rates';
+import { renderMarketDialogs, renderMarketSection } from './market-dock';
 import type { AdminProfile, AnalyticsStats, CuratedResource, ProjectView, SectionItem } from '../../system/types';
 import { catalogLang } from '../language/fa';
 
@@ -35,6 +37,7 @@ function renderShowcaseControls(opts: {
       </div>
     </div>`;
 }
+
 
 const EMOJIS = ['🚀', '⚡', '🪐', '🛡️', '🌐', '💎', '🤖', '📦', '🧠', '🔮', '⚙️', '🎨', '📱', '🔥', '✨'];
 
@@ -278,6 +281,7 @@ export function renderHomePage(
   sections: SectionItem[],
   stats: AnalyticsStats,
   isLoggedIn: boolean,
+  market: MarketSnapshot = createEmptySnapshot(),
 ): string {
   const t = catalogLang;
   const skills = splitTags(profile.skills);
@@ -387,6 +391,7 @@ export function renderHomePage(
           </button>
         </div>
       </div>
+      ${renderMarketSection(market)}
     </section>
 
     ${sections.map((sec) => {
@@ -462,6 +467,7 @@ export function renderHomePage(
         </div>
       </div>
     </dialog>
+    ${renderMarketDialogs()}
 
   ${(socials.length || donations.length) ? (() => {
     const connectTotal = socials.length + donations.length;

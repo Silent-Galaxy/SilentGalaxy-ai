@@ -4,6 +4,7 @@ import { dashboardGet, dashboardPost } from '../admin/controller/dashboard';
 import { getAnalyticsStats, recordOutboundClick } from '../admin/model/analytics';
 import { reactToResource } from '../admin/model/resource';
 import { homeIndex, homeMedia } from '../catalog/controller/home';
+import { getMarketHistory, getMarketRates } from '../system/library/market-rates';
 import { Router } from '../system/engine/router';
 import { jsonRes, redirectRes } from '../system/library/html';
 import { getSession } from '../system/library/session';
@@ -32,6 +33,17 @@ const router = new Router()
   })
   .get('/api/live-stats', async (ctx) => {
     return jsonRes({ ok: true, nowMs: Date.now(), stats: await getAnalyticsStats(ctx.env.DB) });
+  })
+  .get('/api/market-rates', async (ctx) => {
+    const refresh = ctx.url.searchParams.get('refresh') === '1';
+    const { snapshot, cacheHit } = await getMarketRates(ctx.env.DB, refresh);
+    return new Response(JSON.stringify({ ok: true, cacheHit, data: snapshot }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  })
+  .get('/api/market-history', async (ctx) => {
+    const asset = ctx.url.searchParams.get('asset') || 'btc';
+    const range = ctx.url.searchParams.get('range') || '7d';
+    const data = await getMarketHistory(ctx.env.DB, asset, range);
+    return new Response(JSON.stringify({ ok: true, data }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   })
   .post('/api/track-click', async (ctx) => {
     try {
