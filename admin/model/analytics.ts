@@ -62,29 +62,93 @@ export async function recordOutboundClick(db: D1Database, targetType: string, ur
     .run();
 }
 
-export async function getAnalyticsStats(db: D1Database): Promise<AnalyticsStats> {
-  const fallback: AnalyticsStats = {
-    todayVisits: 0, monthVisits: 0, yearVisits: 0, totalVisits: 0,
-    mobileVisits: 0, desktopVisits: 0, githubClicks: 0,
+const TEHRAN_OFFSET_MS = 210 * 60_000;
+const DAY_MS = 86_400_000;
+const ONLINE_WINDOW_MS = 90_000;
+
+const toSqliteUtc = (ms: number): string => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+
+function getTehranJalaliBounds(nowMs = Date.now()): { todayStart: string; monthStart: string; yearStart: string } {
+  const todayStartMs = Math.floor((nowMs + TEHRAN_OFFSET_MS) / DAY_MS) * DAY_MS - TEHRAN_OFFSET_MS;
+  let jMonth = 1, jDay = 1;
+  try {
+    const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', {
+      timeZone: 'Asia/Tehran', month: 'numeric', day: 'numeric',
+    }).formatToParts(nowMs);
+    jMonth = Math.max(1, Math.min(12, Number(parts.find((p) => p.type === 'month')?.value || 1)));
+    jDay = Math.max(1, Math.min(31, Number(parts.find((p) => p.type === 'day')?.value || 1)));
+  } catch {}
+  const daysBeforeMonth = jMonth <= 7 ? (jMonth - 1) * 31 : 186 + (jMonth - 7) * 30;
+  return {
+    todayStart: toSqliteUtc(todayStartMs),
+    monthStart: toSqliteUtc(todayStartMs - (jDay - 1) * DAY_MS),
+    yearStart: toSqliteUtc(todayStartMs - (daysBeforeMonth + jDay - 1) * DAY_MS),
+  };
+}
+
+async function touchPresenceAndCount(db: D1Database, req?: Request): Promise<number> {
+  const nowMs = Date.now();
+  const activeSince = nowMs - ONLINE_WINDOW_MS;
+  const pruneBefore = nowMs - 300_000;
+  let visitorHash: string | null = null;
+  if (req) {
+    const ua = req.headers.get('User-Agent') ?? '';
+    if (ua && !BOT_RE.test(ua)) {
+      const ip = req.headers.get('CF-Connecting-IP') ?? req.headers.get('X-Forwarded-For') ?? 'local';
+      visitorHash = (await sha256Hex(`${ip}|${ua.slice(0, 80)}`)).slice(0, 24);
+    }
+  }
+  const run = async () => {
+    const stmts = visitorHash
+      ? [
+          db.prepare('INSERT INTO live_presence (visitor_hash, last_seen) VALUES (?, ?) ON CONFLICT(visitor_hash) DO UPDATE SET last_seen = excluded.last_seen').bind(visitorHash, nowMs),
+          db.prepare('DELETE FROM live_presence WHERE last_seen < ?').bind(pruneBefore),
+          db.prepare('SELECT COUNT(*) AS cnt FROM live_presence WHERE last_seen >= ?').bind(activeSince),
+        ]
+      : [db.prepare('SELECT COUNT(*) AS cnt FROM live_presence WHERE last_seen >= ?').bind(activeSince)];
+    const res = await db.batch(stmts);
+    const cntRow = (res[res.length - 1]?.results?.[0] ?? null) as { cnt?: number } | null;
+    return Math.max(visitorHash ? 1 : 0, Number(cntRow?.cnt ?? 0));
   };
   try {
-    const [visRes, ghRes] = await db.batch([
-      db.prepare(`
-        SELECT
-          COUNT(*) AS totalVisits,
-          COALESCE(SUM(CASE WHEN visited_at >= datetime('now', '+210 minutes', 'start of day', '-210 minutes') THEN 1 ELSE 0 END), 0) AS todayVisits,
-          COALESCE(SUM(CASE WHEN visited_at >= datetime('now', '+210 minutes', 'start of month', '-210 minutes') THEN 1 ELSE 0 END), 0) AS monthVisits,
-          COALESCE(SUM(CASE WHEN visited_at >= datetime('now', '+210 minutes', 'start of year', '-210 minutes') THEN 1 ELSE 0 END), 0) AS yearVisits,
-          COALESCE(SUM(CASE WHEN device_type = 'mobile' THEN 1 ELSE 0 END), 0) AS mobileVisits,
-          COALESCE(SUM(CASE WHEN device_type = 'desktop' THEN 1 ELSE 0 END), 0) AS desktopVisits
-        FROM site_visits
-      `),
-      db.prepare("SELECT COUNT(*) AS cnt FROM outbound_clicks WHERE target_type = 'github'"),
+    return await run();
+  } catch {
+    try {
+      await db.batch([
+        db.prepare('CREATE TABLE IF NOT EXISTS live_presence (visitor_hash TEXT PRIMARY KEY, last_seen INTEGER NOT NULL)'),
+        db.prepare('CREATE INDEX IF NOT EXISTS idx_live_presence_seen ON live_presence(last_seen)'),
+      ]);
+      return await run();
+    } catch { return visitorHash ? 1 : 0; }
+  }
+}
+
+export async function getAnalyticsStats(db: D1Database, req?: Request): Promise<AnalyticsStats> {
+  const fallback: AnalyticsStats = {
+    todayVisits: 0, monthVisits: 0, yearVisits: 0, totalVisits: 0,
+    mobileVisits: 0, desktopVisits: 0, githubClicks: 0, onlineCount: 1,
+  };
+  try {
+    const { todayStart, monthStart, yearStart } = getTehranJalaliBounds();
+    const [batchRes, onlineCount] = await Promise.all([
+      db.batch([
+        db.prepare(`
+          SELECT
+            COUNT(*) AS totalVisits,
+            COALESCE(SUM(CASE WHEN visited_at >= ? THEN 1 ELSE 0 END), 0) AS todayVisits,
+            COALESCE(SUM(CASE WHEN visited_at >= ? THEN 1 ELSE 0 END), 0) AS monthVisits,
+            COALESCE(SUM(CASE WHEN visited_at >= ? THEN 1 ELSE 0 END), 0) AS yearVisits,
+            COALESCE(SUM(CASE WHEN device_type = 'mobile' THEN 1 ELSE 0 END), 0) AS mobileVisits,
+            COALESCE(SUM(CASE WHEN device_type = 'desktop' THEN 1 ELSE 0 END), 0) AS desktopVisits
+          FROM site_visits
+        `).bind(todayStart, monthStart, yearStart),
+        db.prepare("SELECT COUNT(*) AS cnt FROM outbound_clicks WHERE target_type = 'github'"),
+      ]),
+      touchPresenceAndCount(db, req),
     ]);
 
-    const visRow = (visRes?.results?.[0] ?? null) as unknown as Record<string, number> | null;
-    const ghRow = (ghRes?.results?.[0] ?? null) as unknown as { cnt: number } | null;
-
+    const visRow = (batchRes[0]?.results?.[0] ?? null) as unknown as Record<string, number> | null;
+    const ghRow = (batchRes[1]?.results?.[0] ?? null) as unknown as { cnt: number } | null;
     return {
       todayVisits: Number(visRow?.todayVisits ?? 0),
       monthVisits: Number(visRow?.monthVisits ?? 0),
@@ -93,10 +157,9 @@ export async function getAnalyticsStats(db: D1Database): Promise<AnalyticsStats>
       mobileVisits: Number(visRow?.mobileVisits ?? 0),
       desktopVisits: Number(visRow?.desktopVisits ?? 0),
       githubClicks: Number(ghRow?.cnt ?? 0),
+      onlineCount,
     };
-  } catch {
-    return fallback;
-  }
+  } catch { return fallback; }
 }
 
 export async function recordAdminLogin(db: D1Database, adminId: number, req: Request): Promise<void> {

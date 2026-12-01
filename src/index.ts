@@ -32,7 +32,7 @@ const router = new Router()
     });
   })
   .get('/api/live-stats', async (ctx) => {
-    return jsonRes({ ok: true, nowMs: Date.now(), stats: await getAnalyticsStats(ctx.env.DB) });
+    return jsonRes({ ok: true, nowMs: Date.now(), stats: await getAnalyticsStats(ctx.env.DB, ctx.req) });
   })
   .get('/api/market-rates', async (ctx) => {
     const refresh = ctx.url.searchParams.get('refresh') === '1';

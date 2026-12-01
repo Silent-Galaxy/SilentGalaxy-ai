@@ -7,13 +7,14 @@ import { getMediaById, getProjectsWithStages, getResumeProfile, getVisibleSectio
 import { renderHomePage } from '../view/home';
 
 export async function homeIndex(ctx: AppContext): Promise<Response> {
-  const [visitCookie, profile, projects, resources, sections, stats, cachedMarket] = await Promise.all([
-    recordVisit(ctx.env.DB, ctx.req).catch(() => null),
+  const [{ visitCookie, stats }, profile, projects, resources, sections, cachedMarket] = await Promise.all([
+    recordVisit(ctx.env.DB, ctx.req)
+      .catch(() => null)
+      .then(async (cookie) => ({ visitCookie: cookie, stats: await getAnalyticsStats(ctx.env.DB, ctx.req) })),
     getResumeProfile(ctx.env.DB),
     getProjectsWithStages(ctx.env.DB),
     getAllResources(ctx.env.DB),
     getVisibleSections(ctx.env.DB),
-    getAnalyticsStats(ctx.env.DB),
     getCachedMarketSnapshot(ctx.env.DB).catch(() => null),
   ]);
 

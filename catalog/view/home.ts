@@ -2,6 +2,7 @@ import { e, nl2br, parseLines, sanitizeHttpUrl, splitTags } from '../../system/l
 import { kpiGrid, pillBar, renderLayout, siteTopbar } from '../../system/library/layout';
 import { createEmptySnapshot, type MarketSnapshot } from '../../system/library/market-rates';
 import { renderMarketDialogs, renderMarketSection } from './market-dock';
+import { renderLiveStatsBar } from './live-stats';
 import type { AdminProfile, AnalyticsStats, CuratedResource, ProjectView, SectionItem } from '../../system/types';
 import { catalogLang } from '../language/fa';
 
@@ -353,16 +354,7 @@ export function renderHomePage(
         { value: completed, label: t.hero.kpiCompleted, i18n: 'kpiCompleted' },
         { value: totalHours.toFixed(1), label: t.hero.kpiHours, i18n: 'kpiHours' },
       ])}
-      <div class="live-status-bar full-span" role="status" aria-label="وضعیت زنده سایت">
-        <div class="live-status-item live-online-pill"><span class="pulse-dot"></span><strong id="liveOnlineLabel" data-i18n="liveOnline">آنلاین</strong></div>
-        <div class="live-status-item"><span data-i18n="liveToday">امروز</span><strong id="liveToday" class="notranslate">${stats.todayVisits}</strong></div>
-        <div class="live-status-item"><span data-i18n="liveMonth">این ماه</span><strong id="liveMonth" class="notranslate">${stats.monthVisits}</strong></div>
-        <div class="live-status-item"><span data-i18n="liveYear">امسال</span><strong id="liveYear" class="notranslate">${stats.yearVisits}</strong></div>
-        <div class="live-status-item"><span data-i18n="liveTotal">کل</span><strong id="liveTotal" class="notranslate">${stats.totalVisits}</strong></div>
-        <div class="live-status-item"><span data-i18n="liveDevices">دستگاه</span><strong id="liveDevices" class="notranslate">📱 ${mobilePct}% · 💻 ${desktopPct}%</strong></div>
-        <div class="live-status-item"><span data-i18n="liveGithub">گیت‌هاب</span><strong id="liveGhClicks" class="notranslate">${stats.githubClicks}</strong></div>
-        <div class="live-status-item"><span data-i18n="liveDwell">⏳ حضور</span><strong id="userDwellTimer" class="tabular-timer notranslate">00:00</strong></div>
-      </div>
+      ${renderLiveStatsBar(stats)}
       <div class="m3-time-dock full-span" aria-label="ساعت و تقویم زنده">
         <button type="button" id="liveClockCard" class="m3-clock-card" title="تغییر منطقه زمانی و تنظیمات ساعت">
           <div class="m3-clock-meta">

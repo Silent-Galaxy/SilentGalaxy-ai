@@ -1,0 +1,89 @@
+/* Live Visitor Status Bar (Material Design 3) */
+
+.live-status-bar.m3-live-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.65rem 0.78rem;
+  border-radius: 22px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--md-surface-2) 88%, transparent), var(--md-surface));
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  margin-top: 0.4rem;
+}
+
+.live-status-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.4rem 0.76rem;
+  border-radius: 999px;
+  background: var(--md-surface);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s var(--ease-m3), box-shadow 0.2s var(--ease-m3);
+}
+.live-status-item:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--md-primary) 42%, var(--md-outline-variant));
+  box-shadow: var(--elev-1);
+}
+
+.live-lbl { font-size: 0.78rem; color: var(--md-muted); font-weight: 600; white-space: nowrap; }
+.live-val { font-size: 0.88rem; font-weight: 800; color: var(--md-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.live-online-pill {
+  flex: 0 0 auto;
+  background: var(--md-success-container);
+  border-color: color-mix(in srgb, var(--md-success) 38%, transparent);
+  color: var(--md-success);
+}
+.live-online-pill .live-lbl,
+.live-online-pill .live-val { color: var(--md-success); }
+
+.live-dev-val { display: inline-flex; align-items: center; gap: 0.34rem; }
+.live-dev-part { display: inline-flex; align-items: center; gap: 0.22rem; }
+.live-dev-sep { opacity: 0.5; }
+
+.tabular-timer {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  direction: ltr;
+  display: inline-block;
+  min-width: 42px;
+  text-align: center;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--md-success);
+  box-shadow: 0 0 10px var(--md-success);
+  display: inline-block;
+  flex-shrink: 0;
+  animation: pulseDot 2s infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+@media (max-width: 720px) {
+  .live-status-bar.m3-live-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 20px;
+    padding: 0.62rem;
+    gap: 0.45rem;
+  }
+  .live-online-pill,
+  .live-devices-item { grid-column: 1 / -1; }
+  .live-status-item { border-radius: 14px; justify-content: space-between; padding: 0.48rem 0.72rem; }
+  .live-online-pill { justify-content: center; }
+}

@@ -15,6 +15,7 @@ type WallexRes = { result?: { symbols?: Record<string, { stats?: Record<string, 
 type BybitTicker = { symbol?: string; lastPrice?: string; price24hPcnt?: string };
 type BybitRes = { retCode?: number; result?: { list?: BybitTicker[] } };
 type KucoinRes = { data?: { ticker?: Array<{ symbol?: string; last?: string; changeRate?: string }> } };
+type GateTicker = { currency_pair?: string; last?: string; change_percentage?: string };
 
 function toKifpoolMap(raw: unknown): Map<string, KifpoolSpot> | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -62,13 +63,14 @@ export async function fetchCryptoRates(
   tgjuPromise?: Promise<TgjuResponse | null>,
 ): Promise<{ crypto: MarketSnapshot['crypto']; usdToman: number | null } | null> {
   const jsonHeaders = { ...BROWSER_HEADERS, Accept: 'application/json' };
-  const [kfRes, nbRes, wxRes, bbRes, kcRes, cgRes, tgjuRes] = await Promise.allSettled([
-    fetchJson<unknown>(URLS.kifpoolSpot, jsonHeaders, 6500),
-    fetchJson<NobitexResponse>(URLS.nobitexStats, jsonHeaders, 6500),
-    fetchJson<WallexRes>(URLS.wallexMarkets, jsonHeaders, 6500),
-    fetchJson<BybitRes>(URLS.bybitTickers, jsonHeaders, 6500),
-    fetchJson<KucoinRes>(URLS.kucoinTickers, jsonHeaders, 6500),
-    fetchJson<CoinGeckoResponse>(URLS.coinGecko, jsonHeaders, 5500),
+  const [kfRes, nbRes, wxRes, bbRes, kcRes, cgRes, gtRes, tgjuRes] = await Promise.allSettled([
+    fetchJson<unknown>(URLS.kifpoolSpot, jsonHeaders, 4500),
+    fetchJson<NobitexResponse>(URLS.nobitexStats, jsonHeaders, 4500),
+    fetchJson<WallexRes>(URLS.wallexMarkets, jsonHeaders, 4500),
+    fetchJson<BybitRes>(URLS.bybitTickers, jsonHeaders, 4500),
+    fetchJson<KucoinRes>(URLS.kucoinTickers, jsonHeaders, 4500),
+    fetchJson<CoinGeckoResponse>(URLS.coinGecko, jsonHeaders, 4000),
+    fetchJson<GateTicker[]>(URLS.gateGram, jsonHeaders, 4500),
     tgjuPromise ?? Promise.resolve(null),
   ]);
 
@@ -78,12 +80,13 @@ export async function fetchCryptoRates(
   const bbList = bbRes.status === 'fulfilled' && bbRes.value?.retCode === 0 ? bbRes.value.result?.list ?? null : null;
   const kcList = kcRes.status === 'fulfilled' ? kcRes.value?.data?.ticker ?? null : null;
   const gecko = cgRes.status === 'fulfilled' ? cgRes.value : null;
+  const gateGram = gtRes.status === 'fulfilled' && Array.isArray(gtRes.value) ? gtRes.value.find((g) => g.currency_pair === 'GRAM_USDT') : undefined;
 
   const tgjuDollar = tgjuRes.status === 'fulfilled' ? tgjuRes.value?.current?.price_dollar_rl : undefined;
   const tgjuRial = posNum(tgjuDollar?.p);
   const tgjuUsdToman = tgjuRial && tgjuRial > 100_000 ? Math.round(tgjuRial / 10) : null;
   const tgjuUsdChg = typeof tgjuDollar?.dp === 'number' && tgjuDollar.dp <= 30 ? (tgjuDollar.dt === 'low' ? -tgjuDollar.dp : tgjuDollar.dp) : null;
-  if (!kfMap && !stats && !wxSyms && !bbList && !kcList && !gecko && !tgjuUsdToman) return null;
+  if (!kfMap && !stats && !wxSyms && !bbList && !kcList && !gecko && !gateGram && !tgjuUsdToman) return null;
 
   const bbMap = new Map((bbList || []).map((t) => [t.symbol || '', t]));
   const kcMap = new Map((kcList || []).map((t) => [t.symbol || '', t]));
@@ -96,14 +99,21 @@ export async function fetchCryptoRates(
   const usdtToman = usdtPool.length ? Math.round(median(usdtPool)!) : tgjuUsdToman;
 
   const items: CryptoAssetQuote[] = CRYPTO_META.map((coin) => {
-    const kf = kfMap?.get(coin.symbol);
-    const rls = stats?.[`${coin.id}-rls`], usdt = stats?.[`${coin.id}-usdt`];
-    const wxTmn = wxSyms?.[`${coin.symbol}TMN`]?.stats, wxUsd = wxSyms?.[`${coin.symbol}USDT`]?.stats;
-    const bb = bbMap.get(`${coin.symbol}USDT`), kc = kcMap.get(`${coin.symbol}-USDT`), cg = gecko?.[coin.cgId];
+    const syms = coin.id === 'ton' ? ['GRAM', 'TON'] : [coin.symbol];
+    const nbKeys = coin.id === 'ton' ? ['gram', 'ton'] : [coin.id];
+    const kf = syms.map((s) => kfMap?.get(s)).find(Boolean);
+    const rls = nbKeys.map((k) => stats?.[`${k}-rls`]).find(Boolean);
+    const usdt = nbKeys.map((k) => stats?.[`${k}-usdt`]).find(Boolean);
+    const wxTmn = syms.map((s) => wxSyms?.[`${s}TMN`]?.stats).find(Boolean);
+    const wxUsd = syms.map((s) => wxSyms?.[`${s}USDT`]?.stats).find(Boolean);
+    const bb = syms.map((s) => bbMap.get(`${s}USDT`)).find(Boolean);
+    const kc = syms.map((s) => kcMap.get(`${s}-USDT`)).find(Boolean);
+    const cg = gecko?.[coin.cgId];
+    const gt = coin.id === 'ton' ? gateGram : undefined;
 
     const rawUsd = coin.id === 'usdt'
       ? (inRange(posNum(kf?.price) ?? posNum(cg?.usd), 0.9, 1.1) ?? 1)
-      : median([posNum(bb?.lastPrice), posNum(kc?.last), posNum(kf?.price), posNum(cg?.usd), posNum(wxUsd?.lastPrice), posNum(usdt?.latest)].filter((n): n is number => n !== null));
+      : median([posNum(bb?.lastPrice), posNum(kc?.last), posNum(gt?.last), posNum(kf?.price), posNum(cg?.usd), posNum(wxUsd?.lastPrice), posNum(usdt?.latest)].filter((n): n is number => n !== null));
 
     const nbToman = posNum(rls?.latest) ? Math.round(posNum(rls?.latest)! / 10) : null;
     const kfToman = posNum(kf?.priceBuyIRT) ? Math.round(posNum(kf?.priceBuyIRT)!) : (posNum(kf?.priceSellIRT) ? Math.round(posNum(kf?.priceSellIRT)!) : null);
@@ -116,6 +126,7 @@ export async function fetchCryptoRates(
     const change24h = inRange(parseNum(kf?.priceChangePercent), -95, 250)
       ?? (bbPct !== null ? inRange(Number((bbPct * 100).toFixed(2)), -95, 250) : null)
       ?? (kcPct !== null ? inRange(Number((kcPct * 100).toFixed(2)), -95, 250) : null)
+      ?? inRange(parseNum(gt?.change_percentage), -95, 250)
       ?? (typeof cg?.usd_24h_change === 'number' ? inRange(Number(cg.usd_24h_change.toFixed(2)), -95, 250) : null)
       ?? inRange(parseNum(usdt?.dayChange) ?? parseNum(rls?.dayChange), -95, 250)
       ?? inRange(parseNum(wxUsd?.['24h_ch']) ?? parseNum(wxTmn?.['24h_ch']), -95, 250)
@@ -131,6 +142,6 @@ export async function fetchCryptoRates(
   });
 
   if (items.every((i) => i.priceUsd === null && i.priceToman === null)) return null;
-  const sources = [kfMap && 'Kifpool', stats && 'Nobitex', wxSyms && 'Wallex', bbList && 'Bybit', kcList && 'KuCoin', gecko && 'CoinGecko', tgjuUsdToman && 'TGJU'].filter(Boolean);
+  const sources = [kfMap && 'Kifpool', stats && 'Nobitex', wxSyms && 'Wallex', bbList && 'Bybit', kcList && 'KuCoin', gateGram && 'Gate.io', gecko && 'CoinGecko', tgjuUsdToman && 'TGJU'].filter(Boolean);
   return { crypto: { items, source: sources.join(' · '), updatedAt: now, status: 'live' }, usdToman: tgjuUsdToman };
 }

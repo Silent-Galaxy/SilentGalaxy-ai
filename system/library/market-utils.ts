@@ -1,6 +1,6 @@
 import { BROWSER_HEADERS, URLS, type GlobalMetalsQuote } from './market-types';
 
-export const UPSTREAM_TIMEOUT_MS = 7500;
+export const UPSTREAM_TIMEOUT_MS = 5000;
 export interface TgjuEntry { p?: string; dp?: number; dt?: string }
 export interface TgjuResponse { current?: Record<string, TgjuEntry> }
 
@@ -67,16 +67,16 @@ export async function fetchJson<T>(url: string, headers: Record<string, string> 
 }
 
 export async function fetchTgjuFeed(headers: Record<string, string>): Promise<TgjuResponse | null> {
-  const primary = await fetchJson<TgjuResponse>(URLS.tgjuAjax, headers, 6000);
+  const primary = await fetchJson<TgjuResponse>(URLS.tgjuAjax, headers, 3500);
   if (primary?.current) return primary;
-  const mirror = await fetchJson<TgjuResponse>(URLS.tgjuAjaxMirror, headers, 6000);
+  const mirror = await fetchJson<TgjuResponse>(URLS.tgjuAjaxMirror, headers, 3500);
   return mirror?.current ? mirror : null;
 }
 
 export async function fetchGlobalMetals(now: number, headers: Record<string, string>): Promise<GlobalMetalsQuote | null> {
   type DbXRates = { items?: Array<{ xauPrice?: number; xagPrice?: number; pcXau?: number; pcXag?: number }> };
   type GoldApi = { price?: number };
-  const gp = await fetchJson<DbXRates>(URLS.goldPriceOrg, headers, 5500);
+  const gp = await fetchJson<DbXRates>(URLS.goldPriceOrg, headers, 3500);
   const item = gp?.items?.[0];
   let goldOzUsd = inRange(posNum(item?.xauPrice), 500, 20_000);
   let silverOzUsd = inRange(posNum(item?.xagPrice), 5, 500);
@@ -85,8 +85,8 @@ export async function fetchGlobalMetals(now: number, headers: Record<string, str
   let source = 'GoldPrice';
   if (goldOzUsd === null || silverOzUsd === null) {
     const [xauRes, xagRes] = await Promise.all([
-      goldOzUsd === null ? fetchJson<GoldApi>(URLS.goldApiXau, headers, 5000) : Promise.resolve(null),
-      silverOzUsd === null ? fetchJson<GoldApi>(URLS.goldApiXag, headers, 5000) : Promise.resolve(null),
+      goldOzUsd === null ? fetchJson<GoldApi>(URLS.goldApiXau, headers, 3500) : Promise.resolve(null),
+      silverOzUsd === null ? fetchJson<GoldApi>(URLS.goldApiXag, headers, 3500) : Promise.resolve(null),
     ]);
     goldOzUsd = goldOzUsd ?? inRange(posNum(xauRes?.price), 500, 20_000);
     silverOzUsd = silverOzUsd ?? inRange(posNum(xagRes?.price), 5, 500);

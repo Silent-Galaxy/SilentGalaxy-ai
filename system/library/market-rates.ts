@@ -12,7 +12,7 @@ import {
 
 export * from './market-types';
 
-const CACHE_KEY = 'market_rates_v2';
+const CACHE_KEY = 'market_rates_v3';
 const CACHE_TTL_MS = 120_000;
 const REFRESH_COOLDOWN_MS = 20_000;
 

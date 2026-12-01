@@ -68,7 +68,7 @@ export async function fetchAssetHistory(
     return { asset, range: '7d', unit: 'toman', source: 'DragonSteam (7d)', points: pts };
   }
 
-  const cacheKey = `market_hist_v2_${asset}_${range}`;
+  const cacheKey = `market_hist_v3_${asset}_${range}`;
   try {
     const row = await db.prepare('SELECT payload, updated_at FROM market_cache WHERE cache_key = ?').bind(cacheKey).first<{ payload: string; updated_at: number }>();
     if (row?.payload && Date.now() - Number(row.updated_at) < HISTORY_TTL_MS) return JSON.parse(row.payload) as MarketHistorySeries;
@@ -105,37 +105,46 @@ export async function fetchAssetHistory(
       }
     }
   } else {
-    const sym = asset.toUpperCase();
+    const syms = asset === 'ton' ? ['GRAM', 'TON'] : [asset.toUpperCase()];
     const bbIv = range === '24h' ? '60' : range === '7d' ? '240' : 'D';
     const limit = range === '24h' ? 24 : range === '7d' ? 42 : 30;
-    const bb = await fetchJson<{ retCode?: number; result?: { list?: string[][] } }>(`${URLS.bybitKline}?category=spot&symbol=${sym}USDT&interval=${bbIv}&limit=${limit}`, jsonHeaders, 6500);
-    if (bb?.retCode === 0 && bb.result?.list?.length) {
-      const pts = bb.result.list.map((r) => ({ t: Number(r[0]), v: Number(r[4]) })).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v)).sort((a, b) => a.t - b.t);
-      series = { asset, range, unit: 'usd', source: 'Bybit', points: pts };
-    } else {
-      const kfPts = await fetchKifpoolHistory(sym, 'USDT', range, jsonHeaders);
-      if (kfPts.length) {
-        series = { asset, range, unit: 'usd', source: 'Kifpool', points: kfPts };
-      } else {
-        const kc = await fetchJson<{ code?: string; data?: string[][] }>(`${URLS.kucoinCandles}?type=${range === '24h' ? '1hour' : range === '7d' ? '4hour' : '1day'}&symbol=${sym}-USDT&startAt=${fromSec}&endAt=${nowSec}`, jsonHeaders, 6000);
-        if (kc?.code === '200000' && kc.data?.length) {
-          series = { asset, range, unit: 'usd', source: 'KuCoin', points: kc.data.map((r) => ({ t: Number(r[0]) * 1000, v: Number(r[2]) })).filter((p) => Number.isFinite(p.v)).sort((a, b) => Number(a.t) - Number(b.t)) };
-        } else {
-          const cgId = CRYPTO_META.find((c) => c.id === asset)?.cgId;
-          const cg = cgId ? await fetchJson<{ prices?: Array<[number, number]> }>(`https://api.coingecko.com/api/v3/coins/${cgId}/market_chart?vs_currency=usd&days=${range === '24h' ? '1' : range === '7d' ? '7' : '30'}`, jsonHeaders, 5500) : null;
-          if (cg?.prices?.length) {
-            series = { asset, range, unit: 'usd', source: 'CoinGecko', points: downsample(cg.prices.map(([t, v]) => ({ t, v })), 64) };
-          } else {
-            const wxPts = await fetchUdfPoints(`${URLS.wallexHistory}?symbol=${sym}USDT&resolution=${range === '24h' ? '60' : range === '7d' ? '240' : '1D'}&from=${fromSec}&to=${nowSec}`, jsonHeaders);
-            if (wxPts.length) series = { asset, range, unit: 'usd', source: 'Wallex', points: wxPts };
-            else {
-              const nbPts = await fetchUdfPoints(`${URLS.nobitexHistory}?symbol=${sym}USDT&resolution=${range === '24h' ? '60' : range === '7d' ? '240' : 'D'}&from=${fromSec}&to=${nowSec}`, jsonHeaders);
-              if (nbPts.length) series = { asset, range, unit: 'usd', source: 'Nobitex', points: nbPts };
-            }
-          }
-        }
+    const cgId = CRYPTO_META.find((c) => c.id === asset)?.cgId;
+
+    const tryFetch = async (fn: (sym: string) => Promise<MarketHistorySeries | null>): Promise<MarketHistorySeries | null> => {
+      for (const sym of syms) {
+        const hit = await fn(sym);
+        if (hit?.points.length) return hit;
       }
-    }
+      return null;
+    };
+
+    const found = await tryFetch(async (sym) => {
+      const bb = await fetchJson<{ retCode?: number; result?: { list?: string[][] } }>(`${URLS.bybitKline}?category=spot&symbol=${sym}USDT&interval=${bbIv}&limit=${limit}`, jsonHeaders, 4500);
+      if (bb?.retCode !== 0 || !bb.result?.list?.length) return null;
+      return { asset, range, unit: 'usd', source: 'Bybit', points: bb.result.list.map((r) => ({ t: Number(r[0]), v: Number(r[4]) })).filter((p) => Number.isFinite(p.t) && Number.isFinite(p.v)).sort((a, b) => Number(a.t) - Number(b.t)) };
+    })
+      ?? await tryFetch(async (sym) => {
+        const pts = await fetchKifpoolHistory(sym, 'USDT', range, jsonHeaders);
+        return pts.length ? { asset, range, unit: 'usd', source: 'Kifpool', points: pts } : null;
+      })
+      ?? await tryFetch(async (sym) => {
+        const kc = await fetchJson<{ code?: string; data?: string[][] }>(`${URLS.kucoinCandles}?type=${range === '24h' ? '1hour' : range === '7d' ? '4hour' : '1day'}&symbol=${sym}-USDT&startAt=${fromSec}&endAt=${nowSec}`, jsonHeaders, 4500);
+        if (kc?.code !== '200000' || !kc.data?.length) return null;
+        return { asset, range, unit: 'usd', source: 'KuCoin', points: kc.data.map((r) => ({ t: Number(r[0]) * 1000, v: Number(r[2]) })).filter((p) => Number.isFinite(p.v)).sort((a, b) => Number(a.t) - Number(b.t)) };
+      })
+      ?? await (async (): Promise<MarketHistorySeries | null> => {
+        const cg = cgId ? await fetchJson<{ prices?: Array<[number, number]> }>(`https://api.coingecko.com/api/v3/coins/${cgId}/market_chart?vs_currency=usd&days=${range === '24h' ? '1' : range === '7d' ? '7' : '30'}`, jsonHeaders, 4500) : null;
+        return cg?.prices?.length ? { asset, range, unit: 'usd', source: 'CoinGecko', points: downsample(cg.prices.map(([t, v]) => ({ t, v })), 64) } : null;
+      })()
+      ?? await tryFetch(async (sym) => {
+        const pts = await fetchUdfPoints(`${URLS.wallexHistory}?symbol=${sym}USDT&resolution=${range === '24h' ? '60' : range === '7d' ? '240' : '1D'}&from=${fromSec}&to=${nowSec}`, jsonHeaders);
+        return pts.length ? { asset, range, unit: 'usd', source: 'Wallex', points: pts } : null;
+      })
+      ?? await tryFetch(async (sym) => {
+        const pts = await fetchUdfPoints(`${URLS.nobitexHistory}?symbol=${sym}USDT&resolution=${range === '24h' ? '60' : range === '7d' ? '240' : 'D'}&from=${fromSec}&to=${nowSec}`, jsonHeaders);
+        return pts.length ? { asset, range, unit: 'usd', source: 'Nobitex', points: pts } : null;
+      });
+    if (found) series = found;
   }
 
   if (series.points.length) {

@@ -100,9 +100,9 @@ export function renderMarketSection(market: MarketSnapshot): string {
               </div>`; }).join('')}
             </div>
             <div id="mktGlobalChips" class="m3-market-chips${gm?.goldOzUsd || gm?.silverOzUsd || market.usdToman ? '' : ' hidden'}">
-              <span id="mktXauOz" class="m3-market-chip notranslate${gm?.goldOzUsd ? '' : ' hidden'}">${gm?.goldOzUsd ? `🌍 انس طلا ${fmtUsdSsr(gm.goldOzUsd)}` : ''}</span>
-              <span id="mktXagOz" class="m3-market-chip notranslate${gm?.silverOzUsd ? '' : ' hidden'}">${gm?.silverOzUsd ? `🥈 انس نقره ${fmtUsdSsr(gm.silverOzUsd)}` : ''}</span>
-              <span id="mktUsdFree" class="m3-market-chip notranslate${market.usdToman ? '' : ' hidden'}">${market.usdToman ? `💵 دلار آزاد ${fmtFa(market.usdToman)} ت` : ''}</span>
+              <span id="mktXauOz" class="m3-market-chip notranslate${gm?.goldOzUsd ? '' : ' hidden'}">${gm?.goldOzUsd ? `🌍 انس طلا: <bdi dir="ltr">${fmtUsdSsr(gm.goldOzUsd)}</bdi>` : ''}</span>
+              <span id="mktXagOz" class="m3-market-chip notranslate${gm?.silverOzUsd ? '' : ' hidden'}">${gm?.silverOzUsd ? `🥈 انس نقره: <bdi dir="ltr">${fmtUsdSsr(gm.silverOzUsd)}</bdi>` : ''}</span>
+              <span id="mktUsdFree" class="m3-market-chip notranslate${market.usdToman ? '' : ' hidden'}">${market.usdToman ? `💵 دلار آزاد: <bdi dir="ltr">${fmtFa(market.usdToman)} ت</bdi>` : ''}</span>
             </div>
             <p class="m3-market-source-note" id="mktDigikalaSource">🏛️ ${e(m.dgSource)}</p>
           </article>

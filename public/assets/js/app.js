@@ -27,7 +27,7 @@
     githubProfile: 'GitHub Profile ↗', contactPrefix: 'Email:', donateBtn: '☕ Support',
     kpiTotal: 'Total Projects', kpiCompleted: 'Completed', kpiHours: 'Logged Hours',
     liveOnline: 'Online', liveToday: 'Today', liveMonth: 'Month', liveYear: 'Year',
-    liveTotal: 'Total', liveDevices: 'Devices', liveGithub: 'GitHub', liveDwell: '⏳ Time', liveClock: '🕒 Tehran', liveDateJalali: '📅 Jalali', liveDateGregorian: '📆 Gregorian', calBadgeJalali: 'Solar Hijri', calBadgeGregorian: 'Gregorian', timeSettingsBtn: 'Change',
+    liveTotal: 'Total', liveDevices: 'Devices', liveGithub: 'GitHub', liveDwell: '⏱ Active', liveClock: '🕒 Tehran', liveDateJalali: '📅 Jalali', liveDateGregorian: '📆 Gregorian', calBadgeJalali: 'Solar Hijri', calBadgeGregorian: 'Gregorian', timeSettingsBtn: 'Change',
     filterAll: 'All', status_in_progress: 'In Progress', status_completed: 'Completed',
     status_paused: 'Paused', filterForks: '🍴 Forks', filterFeatured: '⭐ Featured',
     searchPh: '🔍 Search projects, tech stack, summary...',
@@ -208,7 +208,7 @@
 
     const langBar = $('#langPillBar');
     if (langBar) $$('.pill-btn', langBar).forEach((b) => b.classList.toggle('active', b.dataset.uiLang === uiLang));
-    window.SG_SHOWCASE?.syncAll?.(); window.SG_CLOCK?.sync?.(); window.SG_MARKET?.sync?.();
+    window.SG_SHOWCASE?.syncAll?.(); window.SG_CLOCK?.sync?.(); window.SG_MARKET?.sync?.(); window.SG_LIVE_STATS?.sync?.();
     requestAnimationFrame(() => syncAllPillBars(animate));
   };
 
@@ -339,6 +339,7 @@
         const body = JSON.stringify({ target: 'github', url: ghLink.href });
         if (navigator.sendBeacon) navigator.sendBeacon('/api/track-click', new Blob([body], { type: 'application/json' }));
         else fetch('/api/track-click', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+        window.SG_LIVE_STATS?.bumpGithub?.();
       } catch {}
     }
 
@@ -560,41 +561,6 @@
     }
   });
 
-  const pollLiveStats = async () => {
-    const todayEl = $('#liveToday');
-    if (!todayEl || document.hidden) return;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
-    try {
-      const res = await fetch('/api/live-stats', { signal: ctrl.signal });
-      const data = await res.json();
-      if (data.ok && data.stats) {
-        window.SG_CLOCK?.calibrate?.(data.nowMs);
-        const s = data.stats;
-        todayEl.textContent = String(s.todayVisits);
-        if ($('#liveMonth')) $('#liveMonth').textContent = String(s.monthVisits);
-        if ($('#liveYear')) $('#liveYear').textContent = String(s.yearVisits);
-        if ($('#liveTotal')) $('#liveTotal').textContent = String(s.totalVisits);
-        if ($('#liveGhClicks')) $('#liveGhClicks').textContent = String(s.githubClicks);
-        const tot = s.mobileVisits + s.desktopVisits;
-        const mPct = tot > 0 ? Math.round((s.mobileVisits / tot) * 100) : 0;
-        if ($('#liveDevices')) $('#liveDevices').textContent = `📱 ${mPct}% · 💻 ${tot > 0 ? 100 - mPct : 0}%`;
-      }
-    } catch {}
-    finally { clearTimeout(timer); }
-  };
-  if ($('#liveToday')) setInterval(pollLiveStats, 30000);
-
-  let secondsSpent = 0;
-  const tickDwellTimer = () => {
-    const timerEl = $('#userDwellTimer');
-    if (timerEl) timerEl.textContent = `${String(Math.floor(secondsSpent / 60)).padStart(2, '0')}:${String(secondsSpent % 60).padStart(2, '0')}`;
-    secondsSpent++;
-  };
-  if ($('#userDwellTimer')) {
-    tickDwellTimer();
-    setInterval(tickDwellTimer, 1000);
-  }
 
   let resizeRaf = 0;
   window.addEventListener('resize', () => {

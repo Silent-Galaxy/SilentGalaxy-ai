@@ -7,7 +7,7 @@
   if (!dock) return;
 
   const REFRESH_INTERVAL_MS = 90_000;
-  const FETCH_TIMEOUT_MS = 9000;
+  const FETCH_TIMEOUT_MS = 15_000;
   const getLang = () => window.SG_UI?.getLang?.() || (localStorage.getItem('sg_ui_lang') === 'en' ? 'en' : 'fa');
 
   let metalUnit = localStorage.getItem('sg_metal_unit') === 'gram' ? 'gram' : 'mg';
@@ -117,9 +117,9 @@
       el.classList.toggle('hidden', !val);
       if (val) el.textContent = txt;
     };
-    setGlobalChip('#mktXauOz', gm.goldOzUsd, `${isEn ? '🌍 Gold Oz' : '🌍 انس طلا'} ${fmtUsd(gm.goldOzUsd)}`);
-    setGlobalChip('#mktXagOz', gm.silverOzUsd, `${isEn ? '🥈 Silver Oz' : '🥈 انس نقره'} ${fmtUsd(gm.silverOzUsd)}`);
-    setGlobalChip('#mktUsdFree', snapshot.usdToman, `${isEn ? '💵 Free USD' : '💵 دلار آزاد'} ${fmtNum(snapshot.usdToman)} ${tShort}`);
+    setGlobalChip('#mktXauOz', gm.goldOzUsd, `${isEn ? '🌍 Gold Oz:' : '🌍 انس طلا:'} \u2066${fmtUsd(gm.goldOzUsd)}\u2069`);
+    setGlobalChip('#mktXagOz', gm.silverOzUsd, `${isEn ? '🥈 Silver Oz:' : '🥈 انس نقره:'} \u2066${fmtUsd(gm.silverOzUsd)}\u2069`);
+    setGlobalChip('#mktUsdFree', snapshot.usdToman, `${isEn ? '💵 Free USD:' : '💵 دلار آزاد:'} \u2066${fmtNum(snapshot.usdToman)} ${tShort}\u2069`);
     $('#mktGlobalChips', dock)?.classList.toggle('hidden', !gm.goldOzUsd && !gm.silverOzUsd && !snapshot.usdToman);
 
     setText('#mktTfBuy', fmtUsd(tf.buyUsd));

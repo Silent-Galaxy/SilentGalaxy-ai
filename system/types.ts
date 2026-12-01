@@ -64,6 +64,7 @@ export interface AnalyticsStats {
   mobileVisits: number;
   desktopVisits: number;
   githubClicks: number;
+  onlineCount?: number;
 }
 
 export interface AdminLoginRecord {
