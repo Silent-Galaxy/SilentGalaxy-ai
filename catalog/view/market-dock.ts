@@ -23,8 +23,15 @@ export function renderMarketSection(market: MarketSnapshot): string {
   const m = catalogLang.market;
   const usdt = market.crypto.items.find((c) => c.id === 'usdt');
   const btc = market.crypto.items.find((c) => c.id === 'btc');
+  const ton = market.crypto.items.find((c) => c.id === 'ton');
   const usdtToman = usdt?.priceToman ?? null;
-  const { dragonSteam: ds, tf2Crypto: tf, gold, silver } = market;
+  const { dragonSteam: ds, tf2Crypto: tf, gold, silver, globalMetals: gm } = market;
+  const tkrChg = (pct: number | null | undefined) => {
+    const c = fmtChg(pct ?? null, 2);
+    return { cls: c.cls, txt: c.txt.replace(/^([▲▼])\s+/, '$1') };
+  };
+  const goldChg = tkrChg(gold.changePct), silverChg = tkrChg(silver.changePct);
+  const usdtChg = tkrChg(usdt?.change24h), btcChg = tkrChg(btc?.change24h), tonChg = tkrChg(ton?.change24h);
   const tfBuyToman = tf.buyUsd && usdtToman ? Math.round(tf.buyUsd * usdtToman) : null;
   const tfSellToman = tf.sellUsd && usdtToman ? Math.round(tf.sellUsd * usdtToman) : null;
   const safeSnapshot = JSON.stringify(market).replace(/</g, '\\u003c');
@@ -39,10 +46,11 @@ export function renderMarketSection(market: MarketSnapshot): string {
         <span class="m3-ticker-badge">📡 <span data-i18n="marketTickerTitle">نوار قیمت</span></span>
         <div class="m3-ticker-track">
           <button type="button" class="m3-ticker-chip" data-open-chart="key_toman"><span>🔑</span><strong id="tkrKeyToman" class="notranslate">${ds.buyToman ? fmtFa(ds.buyToman) : '---'}</strong></button>
-          <button type="button" class="m3-ticker-chip" data-open-chart="gold"><span>🪙</span><strong id="tkrGold" class="notranslate">${gold.pricePerMgToman ? fmtFa(gold.pricePerMgToman) : '---'}</strong><span id="tkrGoldChg" class="m3-tkr-chg hidden"></span></button>
-          <button type="button" class="m3-ticker-chip" data-open-chart="silver"><span>🥈</span><strong id="tkrSilver" class="notranslate">${silver.pricePerMgToman ? fmtFa(silver.pricePerMgToman) : '---'}</strong><span id="tkrSilverChg" class="m3-tkr-chg hidden"></span></button>
-          <button type="button" class="m3-ticker-chip" data-open-chart="usdt"><span>💵 USDT</span><strong id="tkrUsdt" class="notranslate">${usdt?.priceToman ? fmtFa(usdt.priceToman) : '---'}</strong><span id="tkrUsdtChg" class="m3-tkr-chg hidden"></span></button>
-          <button type="button" class="m3-ticker-chip" data-open-chart="btc"><span lang="en">₿ BTC</span><strong id="tkrBtc" class="notranslate" lang="en" dir="ltr">${fmtUsdSsr(btc?.priceUsd)}</strong><span id="tkrBtcChg" class="m3-tkr-chg hidden"></span></button>
+          <button type="button" class="m3-ticker-chip" data-open-chart="gold"><span>🪙</span><strong id="tkrGold" class="notranslate">${gold.pricePerMgToman ? fmtFa(gold.pricePerMgToman) : '---'}</strong><span id="tkrGoldChg" class="m3-tkr-chg${goldChg.cls}">${goldChg.txt}</span></button>
+          <button type="button" class="m3-ticker-chip" data-open-chart="silver"><span>🥈</span><strong id="tkrSilver" class="notranslate">${silver.pricePerMgToman ? fmtFa(silver.pricePerMgToman) : '---'}</strong><span id="tkrSilverChg" class="m3-tkr-chg${silverChg.cls}">${silverChg.txt}</span></button>
+          <button type="button" class="m3-ticker-chip" data-open-chart="usdt"><span>💵 USDT</span><strong id="tkrUsdt" class="notranslate">${usdt?.priceToman ? fmtFa(usdt.priceToman) : '---'}</strong><span id="tkrUsdtChg" class="m3-tkr-chg${usdtChg.cls}">${usdtChg.txt}</span></button>
+          <button type="button" class="m3-ticker-chip" data-open-chart="btc"><span lang="en">₿ BTC</span><strong id="tkrBtc" class="notranslate" lang="en" dir="ltr">${fmtUsdSsr(btc?.priceUsd)}</strong><span id="tkrBtcChg" class="m3-tkr-chg${btcChg.cls}">${btcChg.txt}</span></button>
+          <button type="button" class="m3-ticker-chip" data-open-chart="ton"><span lang="en">💎 TON</span><strong id="tkrTon" class="notranslate" lang="en" dir="ltr">${fmtUsdSsr(ton?.priceUsd)}</strong><span id="tkrTonChg" class="m3-tkr-chg${tonChg.cls}">${tonChg.txt}</span></button>
           <a href="${e(tf.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="m3-ticker-chip m3-ticker-link"><span>💎 TF2 $</span><strong id="tkrKeyUsd" class="notranslate" lang="en" dir="ltr">${fmtUsdSsr(tf.buyUsd)}</strong></a>
         </div>
       </div>
@@ -91,6 +99,11 @@ export function renderMarketSection(market: MarketSnapshot): string {
                 <a href="${e(mt.q.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-tonal btn-sm m3-metal-btn" data-i18n="${mt.visitKey}">${e(mt.visit)}</a>
               </div>`; }).join('')}
             </div>
+            <div id="mktGlobalChips" class="m3-market-chips${gm?.goldOzUsd || gm?.silverOzUsd || market.usdToman ? '' : ' hidden'}">
+              <span id="mktXauOz" class="m3-market-chip notranslate${gm?.goldOzUsd ? '' : ' hidden'}">${gm?.goldOzUsd ? `🌍 انس طلا ${fmtUsdSsr(gm.goldOzUsd)}` : ''}</span>
+              <span id="mktXagOz" class="m3-market-chip notranslate${gm?.silverOzUsd ? '' : ' hidden'}">${gm?.silverOzUsd ? `🥈 انس نقره ${fmtUsdSsr(gm.silverOzUsd)}` : ''}</span>
+              <span id="mktUsdFree" class="m3-market-chip notranslate${market.usdToman ? '' : ' hidden'}">${market.usdToman ? `💵 دلار آزاد ${fmtFa(market.usdToman)} ت` : ''}</span>
+            </div>
             <p class="m3-market-source-note" id="mktDigikalaSource">🏛️ ${e(m.dgSource)}</p>
           </article>
           <article class="m3-market-card" data-market-card="tf2crypto">
@@ -134,8 +147,8 @@ export function renderMarketSection(market: MarketSnapshot): string {
               </div>`; }).join('')}
           </div>
           <div class="m3-market-crypto-foot">
-            <span class="muted" data-i18n="marketCryptoSource">${e(m.cryptoSource)}</span>
-            <div class="m3-market-crypto-links" lang="en" dir="ltr"><a href="https://nobitex.ir/" target="_blank" rel="noopener noreferrer" class="m3-metal-link notranslate">Nobitex ↗</a><a href="https://wallex.ir/" target="_blank" rel="noopener noreferrer" class="m3-metal-link notranslate">Wallex ↗</a><a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer" class="m3-metal-link notranslate">CoinGecko ↗</a></div>
+            <span id="mktCryptoSource" class="muted">${e(m.cryptoSource)}</span>
+            <div class="m3-market-crypto-links" lang="en" dir="ltr"><a href="https://kifpool.me/" target="_blank" rel="noopener noreferrer" class="m3-metal-link notranslate">Kifpool ↗</a><a href="https://nobitex.ir/" target="_blank" rel="noopener noreferrer" class="m3-metal-link notranslate">Nobitex ↗</a><a href="https://wallex.ir/" target="_blank" rel="noopener noreferrer" class="m3-metal-link notranslate">Wallex ↗</a><a href="https://www.bybit.com/" target="_blank" rel="noopener noreferrer" class="m3-metal-link notranslate">Bybit ↗</a><a href="https://www.coingecko.com/" target="_blank" rel="noopener noreferrer" class="m3-metal-link notranslate">CoinGecko ↗</a></div>
           </div>
         </div>
         <div class="m3-market-more-row">

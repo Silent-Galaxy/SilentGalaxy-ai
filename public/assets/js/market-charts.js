@@ -30,6 +30,9 @@
   let activeRange = '7d';
   let activeSeries = null;
   let lastSnapshot = null;
+  let activeSeries = null;
+  let lastSnapshot = null;
+  let loadToken = 0;
 
   const isEn = () => (window.SG_UI?.getLang?.() || (localStorage.getItem('sg_ui_lang') === 'en' ? 'en' : 'fa')) === 'en';
   const fmtNum = (v, frac = 0) => (!Number.isFinite(v) ? '---' : new Intl.NumberFormat(isEn() ? 'en-US' : 'fa-IR', { maximumFractionDigits: frac }).format(v));
@@ -151,6 +154,7 @@
   };
 
   const loadHistory = async () => {
+    const token = ++loadToken;
     renderTabs();
     const key = `${activeAsset}_${activeRange}`;
     const hit = cache.get(key);
@@ -164,11 +168,12 @@
     try {
       const res = await fetch(`/api/market-history?asset=${encodeURIComponent(activeAsset)}&range=${encodeURIComponent(activeRange)}`, { cache: 'no-store' });
       const json = await res.json();
-      if (json?.ok && json.data) {
+      if (token !== loadToken) return;
+      if (res.ok && json?.ok && json.data) {
         cache.set(key, { ts: Date.now(), data: json.data });
         drawChart(json.data);
-      }
-    } catch { drawChart(null); }
+      } else drawChart(null);
+    } catch { if (token === loadToken) drawChart(null); }
   };
 
   const stage = $('#marketChartStage', dlg);

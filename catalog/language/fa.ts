@@ -64,7 +64,7 @@ export const catalogLang = {
     tfVisit: 'معامله در TF2Crypto ↗',
     cryptoMore: 'دیدن بیشتر · سکه طلا، تتر و ارزهای دیجیتال (+۱۱) ▾',
     cryptoLess: 'نمایش کمتر ▴',
-    cryptoSource: 'منبع نرخ رمزارزها: نوبیتکس و CoinGecko',
+    cryptoSource: 'منبع نرخ رمزارزها: کیف‌پول لایو، نوبیتکس، والکس، Bybit، TGJU و بازار جهانی',
   },
   footer: 'طراحی مهندسی‌شده بر پایه Material Design 3',
 } as const;

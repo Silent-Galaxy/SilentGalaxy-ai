@@ -85,7 +85,7 @@
         el.classList.add(pct >= 0 ? 'is-up' : 'is-down');
         el.textContent = `${pct >= 0 ? '▲' : '▼'}${Math.abs(pct).toFixed(2)}%`;
       };
-      const btc = items.find((c) => c.id === 'btc'), usdt = items.find((c) => c.id === 'usdt');
+      const btc = items.find((c) => c.id === 'btc'), usdt = items.find((c) => c.id === 'usdt'), ton = items.find((c) => c.id === 'ton');
       setT('#tkrKeyToman', ds.buyToman ? fmtNum(ds.buyToman) : '---');
       setT('#tkrGold', snapshot.gold?.pricePerMgToman ? fmtNum(snapshot.gold.pricePerMgToman) : '---');
       setTC('#tkrGoldChg', snapshot.gold?.changePct);
@@ -95,6 +95,8 @@
       setTC('#tkrUsdtChg', usdt?.change24h);
       setT('#tkrBtc', fmtUsd(btc?.priceUsd));
       setTC('#tkrBtcChg', btc?.change24h);
+      setT('#tkrTon', fmtUsd(ton?.priceUsd));
+      setTC('#tkrTonChg', ton?.change24h);
       setT('#tkrKeyUsd', fmtUsd(tf.buyUsd));
     }
 
@@ -109,6 +111,16 @@
       setCopy(`#mkt${key}Toman`, tomanVal);
       setText(`#mkt${key}Rial`, rialVal ? `${fmtNum(rialVal)} ${rial}` : '---');
     }
+    const gm = snapshot.globalMetals || {};
+    const setGlobalChip = (sel, val, txt) => {
+      const el = $(sel, dock); if (!el) return;
+      el.classList.toggle('hidden', !val);
+      if (val) el.textContent = txt;
+    };
+    setGlobalChip('#mktXauOz', gm.goldOzUsd, `${isEn ? '🌍 Gold Oz' : '🌍 انس طلا'} ${fmtUsd(gm.goldOzUsd)}`);
+    setGlobalChip('#mktXagOz', gm.silverOzUsd, `${isEn ? '🥈 Silver Oz' : '🥈 انس نقره'} ${fmtUsd(gm.silverOzUsd)}`);
+    setGlobalChip('#mktUsdFree', snapshot.usdToman, `${isEn ? '💵 Free USD' : '💵 دلار آزاد'} ${fmtNum(snapshot.usdToman)} ${tShort}`);
+    $('#mktGlobalChips', dock)?.classList.toggle('hidden', !gm.goldOzUsd && !gm.silverOzUsd && !snapshot.usdToman);
 
     setText('#mktTfBuy', fmtUsd(tf.buyUsd));
     setCopy('#mktTfBuy', tf.buyUsd);
@@ -120,7 +132,7 @@
     setText('#mktTfSpace', tf.spaceLeft !== null && tf.spaceLeft !== undefined ? `📥 ${fmtNum(tf.spaceLeft)} ${slotsLbl}` : '');
     setText('#mktTfSpread', tf.buyUsd && tf.sellUsd ? `Spread: $${(tf.buyUsd - tf.sellUsd).toFixed(2)}` : '');
 
-    const tiles = $$('.m3-crypto-tile', dock);
+    const tiles = $$('.m3-crypto-tile[data-coin]', dock);
     tiles.forEach((tile, idx) => {
       const coin = items.find((c) => c.id === tile.dataset.coin);
       if (coin) {
@@ -190,6 +202,8 @@
 
     const dgSrc = isEn ? (snapshot.gold?.sourceEn || '') : (snapshot.gold?.sourceFa || '');
     if (dgSrc) setText('#mktDigikalaSource', `🏛️ ${dgSrc}`);
+    const cSrc = snapshot.crypto?.source || 'Kifpool · Nobitex · Wallex · Bybit';
+    setText('#mktCryptoSource', isEn ? `Crypto sources: ${cSrc}` : `منبع نرخ رمزارزها: ${cSrc}`);
     window.SG_MARKET_CHART?.sync?.();
   };
 
@@ -257,7 +271,7 @@
     const chartBtn = e.target.closest?.('[data-open-chart]');
     if (chartBtn) window.SG_MARKET_CHART?.open?.(chartBtn.dataset.openChart, snapshot);
   });
-  window.addEventListener('sg-prefs-change', () => requestAnimationFrame(() => window.SG_UI?.syncAllPillBars?.(false)));
+  window.addEventListener('sg-prefs-change', () => { render(); requestAnimationFrame(() => window.SG_UI?.syncAllPillBars?.(false)); });
 
   window.SG_MARKET = { sync: render, refresh: () => fetchRates(true) };
   render();
