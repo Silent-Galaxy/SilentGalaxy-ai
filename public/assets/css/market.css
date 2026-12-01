@@ -108,6 +108,10 @@ a.m3-market-src-chip:hover { background: var(--md-primary-container); border-col
 .m3-market-source-note { margin: auto 0 0; padding: 0.45rem 0.65rem; border-radius: 12px; background: color-mix(in srgb, var(--md-surface-2) 72%, transparent); border: 1px dashed var(--md-outline-variant); font-size: 0.71rem; line-height: 1.5; color: var(--md-muted); }
 
 .m3-market-crypto-wrap { display: flex; flex-direction: column; gap: 0.65rem; animation: cardReveal 0.26s var(--ease-m3) both; }
+.m3-subsec-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; font-weight: 800; color: var(--md-text); padding-inline: 0.15rem; margin-top: 0.15rem; }
+.m3-market-coins-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.65rem; }
+.m3-coin-tile { border-color: color-mix(in srgb, var(--md-warning) 22%, var(--md-outline-variant)); background: radial-gradient(circle at 95% 0%, color-mix(in srgb, var(--md-warning-container) 28%, transparent), transparent 62%), var(--md-surface); }
+.m3-coin-ico { font-size: 0.95rem; line-height: 1; }
 .m3-market-crypto-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; }
 .m3-crypto-tile { position: relative; overflow: hidden; background: var(--md-surface); border: 1px solid var(--md-outline-variant); border-radius: 16px; padding: 0.68rem 0.78rem; display: flex; flex-direction: column; gap: 0.24rem; min-width: 0; transition: transform 0.2s var(--ease-spring), border-color 0.2s var(--ease-m3); }
 .m3-crypto-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--md-primary) 42%, var(--md-outline)); }
@@ -134,8 +138,8 @@ a.m3-market-src-chip:hover { background: var(--md-primary-container); border-col
 html[data-motion="off"] .m3-market-card, html[data-motion="off"] .m3-crypto-tile, html[data-motion="off"] .m3-market-crypto-wrap, html[data-motion="off"] .m3-market-dot, html[data-motion="off"] .m3-market-refresh { transition: none !important; animation: none !important; transform: none !important; }
 html[data-motion="off"] .m3-market-card::after, html[data-motion="off"] .m3-crypto-tile::after { display: none !important; }
 
-@media (max-width: 1020px) { .m3-market-priority-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .m3-market-card-metals { grid-column: 1 / -1; } }
-@media (max-width: 820px) { .m3-market-crypto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1020px) { .m3-market-priority-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .m3-market-card-metals { grid-column: 1 / -1; } .m3-market-coins-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 820px) { .m3-market-crypto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .m3-market-coins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .m3-market-dock { padding: 0.75rem; border-radius: 20px; } .m3-ticker-bar { border-radius: 18px; } .m3-market-priority-grid { grid-template-columns: 1fr; } .m3-market-card-metals { grid-column: auto; } .m3-market-controls { width: 100%; justify-content: flex-end; } .m3-chart-stage { height: 185px; } .m3-chart-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 440px) { .m3-metal-split { grid-template-columns: 1fr; } }
-@media (max-width: 350px) { .m3-market-crypto-grid { grid-template-columns: 1fr; } }
+@media (max-width: 350px) { .m3-market-crypto-grid, .m3-market-coins-grid { grid-template-columns: 1fr; } }

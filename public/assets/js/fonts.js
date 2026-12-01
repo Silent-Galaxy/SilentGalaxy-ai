@@ -4,7 +4,7 @@
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => ctx.querySelectorAll(sel);
 
-  const DEFAULT_FONT = 'bnazanin';
+  const DEFAULT_FONT = 'mikhak';
   const VALID_FONTS = new Set([
     'bnazanin', 'vazirmatn', 'sahel', 'estedad', 'shabnam', 'samim', 'mikhak',
     'parastoo', 'gandom', 'nahid', 'yekan', 'roya', 'mitra', 'readex',

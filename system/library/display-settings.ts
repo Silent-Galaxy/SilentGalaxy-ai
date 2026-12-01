@@ -22,15 +22,15 @@ const segPillBar = (ariaLabel: string, buttons: string): string =>
   `<div class="pill-bar full-width tonal" role="group" aria-label="${e(ariaLabel)}"><span class="pill-indicator" aria-hidden="true"></span>${buttons}</div>`;
 
 export function renderDisplayHeadAssets(): string {
-  return '<link rel="stylesheet" href="/assets/css/display-settings.css?v=8">';
+  return '<link rel="stylesheet" href="/assets/css/display-settings.css?v=9">';
 }
 
 export function renderDisplayScripts(): string {
-  return '<script src="/assets/js/display-settings.js?v=8" defer></script>';
+  return '<script src="/assets/js/display-settings.js?v=9" defer></script>';
 }
 
 export function renderDisplayFouchGuard(): string {
-  return `<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem('sg_prefs')||'{}'),l=localStorage.getItem('sg_ui_lang');if(p.theme){r.setAttribute('data-theme',p.theme);r.classList.toggle('light',p.theme==='light');r.classList.toggle('dim',p.theme==='dim');}if(p.accent)r.setAttribute('data-accent',p.accent);var fn=p.font&&(!p.v&&p.font==='system'?'${DEFAULT_FONT_ID}':p.font);if(fn)r.setAttribute('data-font',fn);var sz=(!p.v||p.v<3)&&p.size==='md'?'xl':p.size;if(sz)r.setAttribute('data-size',sz);if(p.ambientMode)r.setAttribute('data-ambient',p.ambientMode);if(p.showMarket)r.setAttribute('data-show-market',p.showMarket);r.setAttribute('data-show-ticker',p.v>=4&&p.showTicker?p.showTicker:'0');if(p.showClock)r.setAttribute('data-show-clock',p.showClock);if(p.showStats)r.setAttribute('data-show-stats',p.showStats);var ml=p.motionLevel==='calm'?'full':p.motionLevel;if(ml)r.setAttribute('data-motion',ml);if(l==='en'){r.lang='en';r.dir='ltr';}}catch(e){}})();</script>`;
+  return `<script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem('sg_prefs')||'{}'),l=localStorage.getItem('sg_ui_lang');if(p.theme){r.setAttribute('data-theme',p.theme);r.classList.toggle('light',p.theme==='light');r.classList.toggle('dim',p.theme==='dim');}if(p.accent)r.setAttribute('data-accent',p.accent);var fn=p.font&&((!p.v&&p.font==='system')||((!p.v||p.v<5)&&p.font==='bnazanin')?'${DEFAULT_FONT_ID}':p.font);if(fn)r.setAttribute('data-font',fn);var sz=(!p.v||p.v<3)&&p.size==='md'?'xl':p.size;if(sz)r.setAttribute('data-size',sz);if(p.ambientMode)r.setAttribute('data-ambient',p.ambientMode);if(p.showMarket)r.setAttribute('data-show-market',p.showMarket);r.setAttribute('data-show-ticker',p.v>=4&&p.showTicker?p.showTicker:'0');if(p.showClock)r.setAttribute('data-show-clock',p.showClock);if(p.showStats)r.setAttribute('data-show-stats',p.showStats);var ml=p.motionLevel==='calm'?'full':p.motionLevel;if(ml)r.setAttribute('data-motion',ml);if(l==='en'){r.lang='en';r.dir='ltr';}}catch(e){}})();</script>`;
 }
 
 export function renderDisplaySettingsDialog(): string {

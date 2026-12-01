@@ -62,7 +62,7 @@ export const catalogLang = {
     tfBuyLbl: 'خرید',
     tfSellLbl: 'فروش',
     tfVisit: 'معامله در TF2Crypto ↗',
-    cryptoMore: 'دیدن بیشتر · بیت‌کوین، تتر و ارزهای دیجیتال (+۶) ▾',
+    cryptoMore: 'دیدن بیشتر · سکه طلا، تتر و ارزهای دیجیتال (+۱۱) ▾',
     cryptoLess: 'نمایش کمتر ▴',
     cryptoSource: 'منبع نرخ رمزارزها: نوبیتکس و CoinGecko',
   },

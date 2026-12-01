@@ -11,6 +11,11 @@
     { id: 'key_toman', fa: '🔑 کلید TF2', en: '🔑 TF2 Key' },
     { id: 'gold', fa: '🪙 طلا ۱۸', en: '🪙 Gold 18K' },
     { id: 'silver', fa: '🥈 نقره ۹۹۹', en: '🥈 Silver 999' },
+    { id: 'sekee', fa: '🥇 سکه امامی', en: '🥇 Imami Coin' },
+    { id: 'sekeb', fa: '🪙 بهار آزادی', en: '🪙 Bahar Coin' },
+    { id: 'nim', fa: '🌗 نیم‌سکه', en: '🌗 Half Coin' },
+    { id: 'rob', fa: '🌘 ربع‌سکه', en: '🌘 Quarter Coin' },
+    { id: 'gerami', fa: '✨ گرمی', en: '✨ Gerami Coin' },
     { id: 'usdt', fa: '₮ تتر', en: '₮ Tether' },
     { id: 'btc', fa: '₿ BTC', en: '₿ BTC' },
     { id: 'eth', fa: 'Ξ ETH', en: 'Ξ ETH' },
@@ -18,6 +23,7 @@
     { id: 'sol', fa: '◎ SOL', en: '◎ SOL' },
     { id: 'trx', fa: '◈ TRX', en: '◈ TRX' },
   ];
+  const isDailyOnly = (id) => ['gold', 'silver', 'sekee', 'sekeb', 'nim', 'rob', 'gerami'].includes(id);
 
   const cache = new Map();
   let activeAsset = 'key_toman';
@@ -56,7 +62,7 @@
     }
     $$('#marketChartRanges .pill-btn', dlg).forEach((b) => {
       const r = b.dataset.chartRange;
-      const disabled = (activeAsset === 'key_toman' && r !== '7d') || ((activeAsset === 'gold' || activeAsset === 'silver') && r === '24h');
+      const disabled = (activeAsset === 'key_toman' && r !== '7d') || (isDailyOnly(activeAsset) && r === '24h');
       b.disabled = disabled;
       b.classList.toggle('active', r === activeRange);
     });
@@ -196,7 +202,7 @@
     if (aBtn) {
       activeAsset = aBtn.dataset.chartAsset;
       if (activeAsset === 'key_toman') activeRange = '7d';
-      else if ((activeAsset === 'gold' || activeAsset === 'silver') && activeRange === '24h') activeRange = '7d';
+      else if (isDailyOnly(activeAsset) && activeRange === '24h') activeRange = '7d';
       return loadHistory();
     }
     const rBtn = e.target.closest?.('[data-chart-range]');
@@ -208,7 +214,7 @@
       if (snap) lastSnapshot = snap;
       activeAsset = ASSETS.some((a) => a.id === asset) ? asset : 'key_toman';
       if (activeAsset === 'key_toman') activeRange = '7d';
-      else if ((activeAsset === 'gold' || activeAsset === 'silver') && activeRange === '24h') activeRange = '7d';
+      else if (isDailyOnly(activeAsset) && activeRange === '24h') activeRange = '7d';
       if (!dlg.open) dlg.showModal();
       loadHistory();
     },

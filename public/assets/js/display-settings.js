@@ -61,7 +61,7 @@
   ];
   const TIME_PREFS = new Set(['timeMode', 'calendarMode', 'clockFormat']);
   const DEF_PREFS = {
-    v: 4, theme: 'dark', accent: 'cyan', brightness: 100, font: DEFAULT_FONT, size: 'xl',
+    v: 5, theme: 'dark', accent: 'cyan', brightness: 100, font: DEFAULT_FONT, size: 'xl',
     timeMode: 'tehran', calendarMode: 'both', clockFormat: '24h',
     motionLevel: 'full', ambientMode: 'orbit', ambientSpeed: 1,
     showMarket: '1', showTicker: '0', showClock: '1', showStats: '1',
@@ -70,10 +70,10 @@
     try {
       const saved = JSON.parse(localStorage.getItem('sg_prefs') || 'null');
       if (!saved || typeof saved !== 'object') return { ...DEF_PREFS };
-      const next = { ...DEF_PREFS, ...saved, v: 4 };
+      const next = { ...DEF_PREFS, ...saved, v: 5 };
       if (!saved.v && saved.font === 'system') next.font = DEFAULT_FONT;
       if ((!saved.v || saved.v < 3) && (!saved.size || saved.size === 'md')) next.size = 'xl';
-      if (!saved.v || saved.v < 4) next.showTicker = '0';
+      if (!saved.v || saved.v < 4) next.showTicker = '0'; if (!saved.v || (saved.v < 5 && next.font === 'bnazanin')) next.font = DEFAULT_FONT;
       if (next.motionLevel === 'calm') next.motionLevel = 'full';
       for (const [k, set] of Object.entries(ENUM_SETS)) {
         if (!set.has(next[k])) next[k] = DEF_PREFS[k];

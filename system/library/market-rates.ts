@@ -47,6 +47,14 @@ export interface CryptoAssetQuote {
   change24h: number | null;
 }
 
+export interface CoinAssetQuote {
+  id: 'sekee' | 'sekeb' | 'nim' | 'rob' | 'gerami';
+  nameFa: string;
+  nameEn: string;
+  priceToman: number | null;
+  change24h: number | null;
+}
+
 export interface MarketSnapshot {
   fetchedAt: number;
   stale: boolean;
@@ -54,6 +62,12 @@ export interface MarketSnapshot {
   tf2Crypto: KeyCryptoRate;
   gold: DigikalaMetalQuote;
   silver: DigikalaMetalQuote;
+  coins: {
+    items: CoinAssetQuote[];
+    source: string;
+    updatedAt: number | null;
+    status: RateStatus;
+  };
   crypto: {
     items: CryptoAssetQuote[];
     source: string;
@@ -353,7 +367,7 @@ function parseWgPct(rawChg: string | number | undefined, gramToman: number): num
   return Math.abs(pct) <= 30 ? Number(pct.toFixed(2)) : null;
 }
 
-async function fetchDigikalaMetals(now: number): Promise<{ gold: DigikalaMetalQuote | null; silver: DigikalaMetalQuote | null }> {
+async function fetchDigikalaMetals(now: number, tgjuPromise?: Promise<TgjuResponse | null>): Promise<{ gold: DigikalaMetalQuote | null; silver: DigikalaMetalQuote | null }> {
   const jsonHeaders = { ...BROWSER_HEADERS, Accept: 'application/json' };
   const [dkGoldRes, dkSilverRes, wgRes] = await Promise.allSettled([
     fetchDigikalaMetal('gold', now),
@@ -391,7 +405,7 @@ async function fetchDigikalaMetals(now: number): Promise<{ gold: DigikalaMetalQu
   }
 
   if (!gold || !silver) {
-    const tgju = await fetchJson<TgjuResponse>(URLS.tgjuAjax, jsonHeaders);
+    const tgju = tgjuPromise ? await tgjuPromise : await fetchJson<TgjuResponse>(URLS.tgjuAjax, jsonHeaders);
     const cur = tgju?.current;
     const mkTgju = (kind: 'gold' | 'silver', entry: TgjuEntry | undefined): DigikalaMetalQuote | null => {
       const gramRial = parseNum(entry?.p);
@@ -443,7 +457,43 @@ const CRYPTO_META: Array<{ id: CryptoAssetQuote['id']; cgId: string; symbol: str
   { id: 'trx', cgId: 'tron', symbol: 'TRX', nameFa: 'ترون', nameEn: 'TRON' },
 ];
 
-async function fetchCryptoRates(now: number): Promise<MarketSnapshot['crypto'] | null> {
+const COINS_META: Array<{ id: CoinAssetQuote['id']; nameFa: string; nameEn: string }> = [
+  { id: 'sekee', nameFa: 'سکه امامی', nameEn: 'Imami Coin' },
+  { id: 'sekeb', nameFa: 'بهار آزادی', nameEn: 'Bahar Azadi' },
+  { id: 'nim', nameFa: 'نیم‌سکه', nameEn: 'Half Coin' },
+  { id: 'rob', nameFa: 'ربع‌سکه', nameEn: 'Quarter Coin' },
+  { id: 'gerami', nameFa: 'سکه گرمی', nameEn: 'Gerami Coin' },
+];
+
+async function fetchCoins(now: number, tgjuPromise: Promise<TgjuResponse | null>): Promise<MarketSnapshot['coins'] | null> {
+  const jsonHeaders = { ...BROWSER_HEADERS, Accept: 'application/json' };
+  const tgju = await tgjuPromise;
+  const cur = tgju?.current ?? {};
+  const missing = COINS_META.filter((c) => !parseNum(cur[c.id]?.p));
+  const fallbackRows = new Map<string, { price: number | null; chg: number | null }>();
+  if (missing.length) {
+    await Promise.allSettled(missing.map(async (c) => {
+      const res = await fetchJson<{ data?: unknown[][] }>(`${URLS.tgjuHistory}${c.id}`, jsonHeaders);
+      const row = res?.data?.[0];
+      if (!row) return;
+      const rial = parseNum(String(row[3] ?? row[0] ?? ''));
+      const chg = parseNum(String(row[5] ?? ''));
+      fallbackRows.set(c.id, { price: rial ? inRange(Math.round(rial / 10), 1_000_000, 1_000_000_000) : null, chg });
+    }));
+  }
+  const items: CoinAssetQuote[] = COINS_META.map((c) => {
+    const entry = cur[c.id];
+    const rial = parseNum(entry?.p);
+    const fb = fallbackRows.get(c.id);
+    const priceToman = (rial !== null ? inRange(Math.round(rial / 10), 1_000_000, 1_000_000_000) : null) ?? fb?.price ?? null;
+    const dp = typeof entry?.dp === 'number' && entry.dp <= 30 ? (entry.dt === 'low' ? -entry.dp : entry.dp) : (fb?.chg ?? null);
+    return { id: c.id, nameFa: c.nameFa, nameEn: c.nameEn, priceToman, change24h: dp };
+  });
+  if (items.every((i) => i.priceToman === null)) return null;
+  return { items, source: 'TGJU', updatedAt: now, status: 'live' };
+}
+
+async function fetchCryptoRates(now: number, tgjuPromise?: Promise<TgjuResponse | null>): Promise<MarketSnapshot['crypto'] | null> {
   const jsonHeaders = { ...BROWSER_HEADERS, Accept: 'application/json' };
   type WallexRes = { result?: { symbols?: Record<string, { stats?: Record<string, string | number> }> } };
   type KucoinRes = { data?: { ticker?: Array<{ symbol?: string; last?: string; changeRate?: string }> } };
@@ -464,7 +514,14 @@ async function fetchCryptoRates(now: number): Promise<MarketSnapshot['crypto'] |
   const kcMap = new Map((kcList || []).map((t) => [t.symbol || '', t]));
   const usdtRls = parseNum(stats?.['usdt-rls']?.latest);
   const wxUsdtTmn = parseNum(wxSyms?.USDTTMN?.stats?.lastPrice);
-  const usdtToman = (usdtRls !== null && usdtRls > 0 ? Math.round(usdtRls / 10) : null) ?? (wxUsdtTmn ? Math.round(wxUsdtTmn) : null);
+  let tgjuUsdToman: number | null = null, tgjuUsdChg: number | null = null;
+  if (!usdtRls && !wxUsdtTmn && tgjuPromise) {
+    const d = (await tgjuPromise)?.current?.price_dollar_rl;
+    const rial = parseNum(d?.p);
+    if (rial && rial > 100_000) tgjuUsdToman = Math.round(rial / 10);
+    if (typeof d?.dp === 'number' && d.dp <= 30) tgjuUsdChg = d.dt === 'low' ? -d.dp : d.dp;
+  }
+  const usdtToman = (usdtRls !== null && usdtRls > 0 ? Math.round(usdtRls / 10) : null) ?? (wxUsdtTmn ? Math.round(wxUsdtTmn) : null) ?? tgjuUsdToman;
 
   const items: CryptoAssetQuote[] = CRYPTO_META.map((coin) => {
     const rls = stats?.[`${coin.id}-rls`], usdt = stats?.[`${coin.id}-usdt`];
@@ -474,7 +531,7 @@ async function fetchCryptoRates(now: number): Promise<MarketSnapshot['crypto'] |
     const nbToman = parseNum(rls?.latest);
     const priceToman = nbToman !== null ? Math.round(nbToman / 10) : (parseNum(wxTmn?.lastPrice) !== null ? Math.round(parseNum(wxTmn?.lastPrice)!) : (priceUsd !== null && usdtToman ? Math.round(priceUsd * usdtToman) : null));
     const kcChg = parseNum(kc?.changeRate);
-    const change24h = parseNum(usdt?.dayChange) ?? parseNum(rls?.dayChange) ?? parseNum(wxUsd?.['24h_ch']) ?? parseNum(wxTmn?.['24h_ch']) ?? (kcChg !== null ? Number((kcChg * 100).toFixed(2)) : null) ?? (typeof cg?.usd_24h_change === 'number' ? Number(cg.usd_24h_change.toFixed(2)) : null);
+    const change24h = parseNum(usdt?.dayChange) ?? parseNum(rls?.dayChange) ?? parseNum(wxUsd?.['24h_ch']) ?? parseNum(wxTmn?.['24h_ch']) ?? (kcChg !== null ? Number((kcChg * 100).toFixed(2)) : null) ?? (typeof cg?.usd_24h_change === 'number' ? Number(cg.usd_24h_change.toFixed(2)) : null) ?? (coin.id === 'usdt' ? tgjuUsdChg : null);
     const bestBuy = coin.id === 'usdt' ? (parseNum(rls?.bestBuy) !== null ? Math.round(parseNum(rls?.bestBuy)! / 10) : parseNum(wxTmn?.askPrice) ? Math.round(parseNum(wxTmn?.askPrice)!) : null) : null;
     const bestSell = coin.id === 'usdt' ? (parseNum(rls?.bestSell) !== null ? Math.round(parseNum(rls?.bestSell)! / 10) : parseNum(wxTmn?.bidPrice) ? Math.round(parseNum(wxTmn?.bidPrice)!) : null) : null;
     return {
@@ -485,7 +542,7 @@ async function fetchCryptoRates(now: number): Promise<MarketSnapshot['crypto'] |
   });
 
   if (items.every((i) => i.priceUsd === null && i.priceToman === null)) return null;
-  const sources = [stats && 'Nobitex', wxSyms && 'Wallex', kcList && 'KuCoin', gecko && 'CoinGecko'].filter(Boolean);
+  const sources = [stats && 'Nobitex', wxSyms && 'Wallex', tgjuUsdToman && 'TGJU', kcList && 'KuCoin', gecko && 'CoinGecko'].filter(Boolean);
   return { items, source: sources.join(' · '), updatedAt: now, status: 'live' };
 }
 
@@ -510,6 +567,10 @@ export function createEmptySnapshot(): MarketSnapshot {
       pricePerMgRial: null, pricePerMgToman: null, changePct: null,
       sourceUrl: URLS.digikalaSilver, sourceFa: METAL_SOURCES.silverFa, sourceEn: METAL_SOURCES.silverEn,
       updatedAt: null, status: 'unavailable',
+    },
+    coins: {
+      items: COINS_META.map((c) => ({ id: c.id, nameFa: c.nameFa, nameEn: c.nameEn, priceToman: null, change24h: null })),
+      source: 'TGJU', updatedAt: null, status: 'unavailable',
     },
     crypto: {
       items: CRYPTO_META.map((c) => ({
@@ -578,12 +639,15 @@ export async function getMarketRates(db: D1Database, forceRefresh = false): Prom
     }
   }
 
-  const base = cached?.snapshot ?? createEmptySnapshot();
-  const [dsRes, tfRes, metalsRes, cryptoRes] = await Promise.allSettled([
+  const empty = createEmptySnapshot();
+  const base: MarketSnapshot = { ...empty, ...cached?.snapshot, coins: cached?.snapshot?.coins ?? empty.coins };
+  const tgjuPromise = fetchJson<TgjuResponse>(URLS.tgjuAjax, { ...BROWSER_HEADERS, Accept: 'application/json' });
+  const [dsRes, tfRes, metalsRes, coinsRes, cryptoRes] = await Promise.allSettled([
     fetchDragonSteam(now),
     fetchTf2Crypto(now),
-    fetchDigikalaMetals(now),
-    fetchCryptoRates(now),
+    fetchDigikalaMetals(now, tgjuPromise),
+    fetchCoins(now, tgjuPromise),
+    fetchCryptoRates(now, tgjuPromise),
   ]);
 
   const dragonSteam = mergeSection(dsRes.status === 'fulfilled' ? dsRes.value : null, base.dragonSteam);
@@ -591,9 +655,10 @@ export async function getMarketRates(db: D1Database, forceRefresh = false): Prom
   const metals = metalsRes.status === 'fulfilled' ? metalsRes.value : { gold: null, silver: null };
   const gold = mergeSection(metals.gold, base.gold);
   const silver = mergeSection(metals.silver, base.silver);
+  const coins = mergeSection(coinsRes.status === 'fulfilled' ? coinsRes.value : null, base.coins);
   const crypto = mergeSection(cryptoRes.status === 'fulfilled' ? cryptoRes.value : null, base.crypto);
 
-  const anyLive = [dragonSteam, tf2Crypto, gold, silver, crypto].some((s) => s.status === 'live');
+  const anyLive = [dragonSteam, tf2Crypto, gold, silver, coins, crypto].some((s) => s.status === 'live');
   const snapshot: MarketSnapshot = {
     fetchedAt: anyLive ? now : (base.fetchedAt || now),
     stale: !anyLive,
@@ -601,6 +666,7 @@ export async function getMarketRates(db: D1Database, forceRefresh = false): Prom
     tf2Crypto,
     gold,
     silver,
+    coins,
     crypto,
   };
 
@@ -625,7 +691,7 @@ export interface MarketHistorySeries {
 const HISTORY_TTL_MS = 300_000;
 
 export async function getMarketHistory(db: D1Database, rawAsset: string, rawRange: string): Promise<MarketHistorySeries> {
-  const asset = ['key_toman', 'gold', 'silver', 'usdt', 'btc', 'eth', 'ton', 'sol', 'trx'].includes(rawAsset) ? rawAsset : 'btc';
+  const coinIds = ['sekee', 'sekeb', 'nim', 'rob', 'gerami']; const asset = ['key_toman', 'gold', 'silver', ...coinIds, 'usdt', 'btc', 'eth', 'ton', 'sol', 'trx'].includes(rawAsset) ? rawAsset : 'btc';
   const range = ['24h', '7d', '30d'].includes(rawRange) ? rawRange : '7d';
 
   if (asset === 'key_toman') {
@@ -644,24 +710,41 @@ export async function getMarketHistory(db: D1Database, rawAsset: string, rawRang
   const spanSec = range === '24h' ? 86_400 : range === '7d' ? 7 * 86_400 : 30 * 86_400;
   const fromSec = nowSec - spanSec;
   const jsonHeaders = { ...BROWSER_HEADERS, Accept: 'application/json' };
-  let series: MarketHistorySeries = { asset, range, unit: asset === 'usdt' || asset === 'gold' || asset === 'silver' ? 'toman' : 'usd', source: '', points: [] };
+  let series: MarketHistorySeries = { asset, range, unit: ['usdt', 'gold', 'silver', ...coinIds].includes(asset) ? 'toman' : 'usd', source: '', points: [] };
 
-  if (asset === 'gold' || asset === 'silver') {
-    const slug = asset === 'gold' ? 'geram18' : 'silver_999';
+  if (asset === 'gold' || asset === 'silver' || coinIds.includes(asset)) {
+    const slug = asset === 'gold' ? 'geram18' : asset === 'silver' ? 'silver_999' : asset;
+    const div = coinIds.includes(asset) ? 10 : 10_000;
     const res = await fetchJson<{ data?: unknown[][] }>(`${URLS.tgjuHistory}${slug}`, jsonHeaders);
     const limit = range === '30d' ? 30 : 7;
     const pts = (res?.data ?? []).slice(0, limit).map((r): MarketHistoryPoint | null => {
-      const rialGram = parseNum(String(r[3] ?? r[0] ?? ''));
-      const val = rialGram !== null ? Math.round(rialGram / 10_000) : null;
-      const dateStr = String(r[7] ?? r[6] ?? '');
-      return val !== null ? { t: dateStr, v: val } : null;
+      const rial = parseNum(String(r[3] ?? r[0] ?? ''));
+      const val = rial !== null ? Math.round(rial / div) : null;
+      return val !== null ? { t: String(r[7] ?? r[6] ?? ''), v: val } : null;
     }).filter((x): x is MarketHistoryPoint => x !== null).reverse();
     series = { asset, range: range === '24h' ? '7d' : range, unit: 'toman', source: 'TGJU', points: pts };
   } else if (asset === 'usdt') {
-    const res = range === '24h' ? '60' : range === '7d' ? '240' : '1D';
+    const res = range === '30d' ? '1D' : '60';
     const udf = await fetchJson<{ s?: string; t?: number[]; c?: number[] }>(`${URLS.wallexHistory}?symbol=USDTTMN&resolution=${res}&from=${fromSec}&to=${nowSec}`, jsonHeaders);
-    if (udf?.s === 'ok' && Array.isArray(udf.t) && Array.isArray(udf.c)) {
-      series = { asset, range, unit: 'toman', source: 'Wallex', points: udf.t.map((ts, i) => ({ t: ts * 1000, v: Math.round(Number(udf.c![i])) })).filter((p) => Number.isFinite(p.v)) };
+    if (udf?.s === 'ok' && Array.isArray(udf.t) && Array.isArray(udf.c) && udf.t.length) {
+      const step = range === '7d' && udf.t.length > 56 ? Math.ceil(udf.t.length / 56) : 1;
+      const pts = udf.t.map((ts, i) => ({ t: ts * 1000, v: Math.round(Number(udf.c![i])) })).filter((p, i) => Number.isFinite(p.v) && i % step === 0);
+      series = { asset, range, unit: 'toman', source: 'Wallex', points: pts };
+    } else {
+      const nbRes = range === '30d' ? 'D' : '60';
+      const nb = await fetchJson<{ s?: string; t?: number[]; c?: number[] }>(`https://apiv2.nobitex.ir/market/udf/history?symbol=USDTIRT&resolution=${nbRes}&from=${fromSec}&to=${nowSec}`, jsonHeaders);
+      if (nb?.s === 'ok' && Array.isArray(nb.t) && Array.isArray(nb.c) && nb.t.length) {
+        const step = range === '7d' && nb.t.length > 56 ? Math.ceil(nb.t.length / 56) : 1;
+        const pts = nb.t.map((ts, i) => ({ t: ts * 1000, v: Math.round(Number(nb.c![i])) })).filter((p, i) => Number.isFinite(p.v) && i % step === 0);
+        series = { asset, range, unit: 'toman', source: 'Nobitex', points: pts };
+      } else {
+        const tg = await fetchJson<{ data?: unknown[][] }>(`${URLS.tgjuHistory}price_dollar_rl`, jsonHeaders);
+        const pts = (tg?.data ?? []).slice(0, range === '30d' ? 30 : 7).map((r): MarketHistoryPoint | null => {
+          const rial = parseNum(String(r[3] ?? r[0] ?? ''));
+          return rial !== null ? { t: String(r[7] ?? r[6] ?? ''), v: Math.round(rial / 10) } : null;
+        }).filter((x): x is MarketHistoryPoint => x !== null).reverse();
+        if (pts.length) series = { asset, range: range === '24h' ? '7d' : range, unit: 'toman', source: 'TGJU', points: pts };
+      }
     }
   } else {
     const sym = asset.toUpperCase();

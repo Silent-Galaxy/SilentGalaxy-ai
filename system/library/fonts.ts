@@ -1,6 +1,6 @@
 import { e } from './html';
 
-export const DEFAULT_FONT_ID = 'bnazanin';
+export const DEFAULT_FONT_ID = 'mikhak';
 
 export interface FontOption {
   readonly id: string;
@@ -12,13 +12,13 @@ export interface FontOption {
 }
 
 export const FONT_OPTIONS: readonly FontOption[] = [
-  { id: 'bnazanin', nameKey: 'fontBnazanin', name: 'بی نازنین', descKey: 'fontBnazaninDesc', desc: 'کلاسیک، رسمی و خوانا', badge: true },
+  { id: 'mikhak', nameKey: 'fontMikhak', name: 'میخک', descKey: 'fontMikhakDesc', desc: 'خوش‌دست و نیمه‌دست‌خط', badge: true },
+  { id: 'bnazanin', nameKey: 'fontBnazanin', name: 'بی نازنین', descKey: 'fontBnazaninDesc', desc: 'کلاسیک، رسمی و خوانا' },
   { id: 'vazirmatn', nameKey: 'fontVazirmatn', name: 'وزیرمتن', descKey: 'fontVazirmatnDesc', desc: 'مدرن و استاندارد وب' },
   { id: 'sahel', nameKey: 'fontSahel', name: 'ساحل', descKey: 'fontSahelDesc', desc: 'نرم، صمیمی و چشم‌نواز' },
   { id: 'estedad', nameKey: 'fontEstedad', name: 'استعداد', descKey: 'fontEstedadDesc', desc: 'مهندسی، تمیز و مدرن' },
   { id: 'shabnam', nameKey: 'fontShabnam', name: 'شبنم', descKey: 'fontShabnamDesc', desc: 'سبک، ساده و یکدست' },
   { id: 'samim', nameKey: 'fontSamim', name: 'صمیم', descKey: 'fontSamimDesc', desc: 'گرد، روان و خوانا' },
-  { id: 'mikhak', nameKey: 'fontMikhak', name: 'میخک', descKey: 'fontMikhakDesc', desc: 'خوش‌دست و نیمه‌دست‌خط' },
   { id: 'parastoo', nameKey: 'fontParastoo', name: 'پرستو', descKey: 'fontParastooDesc', desc: 'ادبی، کتابی و باوقار' },
   { id: 'gandom', nameKey: 'fontGandom', name: 'گندم', descKey: 'fontGandomDesc', desc: 'گرم و خوش‌فرم' },
   { id: 'nahid', nameKey: 'fontNahid', name: 'ناهید', descKey: 'fontNahidDesc', desc: 'یکنواخت و متعادل' },
@@ -37,11 +37,11 @@ export const FONT_OPTIONS: readonly FontOption[] = [
 export function renderFontHeadAssets(): string {
   return `<link rel="stylesheet" href="/assets/css/fonts.css?v=1">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/gh/rahatool/persian-fonts@development/Nazanin.regular.woff2" crossorigin>`;
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/next-persian-fonts@1.5.0/css/mikhak.css" onerror="this.remove()">`;
 }
 
 export function renderFontScripts(): string {
-  return '<script src="/assets/js/fonts.js?v=1" defer></script>';
+  return '<script src="/assets/js/fonts.js?v=2" defer></script>';
 }
 
 export function renderFontPicker(): string {

@@ -91,7 +91,7 @@
       setTC('#tkrGoldChg', snapshot.gold?.changePct);
       setT('#tkrSilver', snapshot.silver?.pricePerMgToman ? fmtNum(snapshot.silver.pricePerMgToman) : '---');
       setTC('#tkrSilverChg', snapshot.silver?.changePct);
-      setT('#tkrUsdt', usdt?.priceToman ? fmtNum(usdt.priceToman) : '---');
+      setT('#tkrUsdt', usdt?.priceToman ? fmtNum(usdt.priceToman) : fmtUsd(usdt?.priceUsd));
       setTC('#tkrUsdtChg', usdt?.change24h);
       setT('#tkrBtc', fmtUsd(btc?.priceUsd));
       setTC('#tkrBtcChg', btc?.change24h);
@@ -128,7 +128,7 @@
         if (nameEl) nameEl.textContent = isEn ? coin.nameEn : coin.nameFa;
         setChange($('.m3-market-chg', tile) ? `[data-coin="${coin.id}"] .m3-market-chg` : '', coin.change24h, 2);
         if (mainEl) {
-          mainEl.textContent = coin.id === 'usdt' ? (coin.priceToman ? `${fmtNum(coin.priceToman)} ${toman}` : '---') : fmtUsd(coin.priceUsd);
+          mainEl.textContent = coin.id === 'usdt' ? (coin.priceToman ? `${fmtNum(coin.priceToman)} ${toman}` : fmtUsd(coin.priceUsd)) : fmtUsd(coin.priceUsd);
           if (coin.id === 'usdt' && coin.priceToman) mainEl.dataset.copy = String(coin.priceToman);
           else if (coin.priceUsd) mainEl.dataset.copy = String(coin.priceUsd);
           else delete mainEl.dataset.copy;
@@ -141,17 +141,32 @@
       }
     });
 
+    const coinItems = snapshot.coins?.items || [];
+    const coinTiles = $$('.m3-coin-tile', dock);
+    coinTiles.forEach((tile) => {
+      const coin = coinItems.find((c) => c.id === tile.dataset.coinId);
+      if (!coin) return;
+      const nameEl = $('.m3-crypto-name', tile), mainEl = $('.m3-crypto-main', tile);
+      if (nameEl) nameEl.textContent = isEn ? coin.nameEn : coin.nameFa;
+      setChange(`[data-coin-id="${coin.id}"] .m3-market-chg`, coin.change24h, 2);
+      if (mainEl) {
+        mainEl.textContent = coin.priceToman ? `${fmtNum(coin.priceToman)} ${toman}` : '---';
+        if (coin.priceToman) mainEl.dataset.copy = String(coin.priceToman);
+        else delete mainEl.dataset.copy;
+      }
+    });
+
     $('#marketCryptoWrap', dock)?.classList.toggle('hidden', !cryptoExpanded);
     const toggleBtn = $('#marketCryptoToggle', dock);
     if (toggleBtn) {
-      const count = tiles.length || 6;
+      const count = (coinTiles.length || 5) + (tiles.length || 6);
       toggleBtn.setAttribute('aria-expanded', String(cryptoExpanded));
       toggleBtn.textContent = cryptoExpanded
         ? (isEn ? 'Show less ▴' : 'نمایش کمتر ▴')
-        : (isEn ? `Show more · Bitcoin, Tether & Crypto (+${count}) ▾` : `دیدن بیشتر · بیت‌کوین، تتر و ارزهای دیجیتال (+${fmtNum(count)}) ▾`);
+        : (isEn ? `Show more · Gold Coins, Tether & Crypto (+${count}) ▾` : `دیدن بیشتر · سکه طلا، تتر و ارزهای دیجیتال (+${fmtNum(count)}) ▾`);
     }
 
-    const sections = [ds, tf, snapshot.gold, snapshot.silver, snapshot.crypto];
+    const sections = [ds, tf, snapshot.gold, snapshot.silver, snapshot.coins, snapshot.crypto];
     const hasAnyData = sections.some((s) => s?.status && s.status !== 'unavailable');
     const status = inFlight && !snapshot.fetchedAt
       ? 'loading'

@@ -113,6 +113,18 @@ export function renderMarketSection(market: MarketSnapshot): string {
           </article>
         </div>
         <div id="marketCryptoWrap" class="m3-market-crypto-wrap hidden">
+          <div class="m3-subsec-head">
+            <span data-i18n="marketCoinsHead">🪙 سکه‌های رسمی طلا (منبع: TGJU)</span>
+            <a href="https://www.tgju.org/" target="_blank" rel="noopener noreferrer" class="m3-metal-link notranslate" lang="en" dir="ltr">TGJU ↗</a>
+          </div>
+          <div id="marketCoinsGrid" class="m3-market-coins-grid">
+            ${(market.coins?.items ?? []).map((coin) => { const chg = fmtChg(coin.change24h, 2); const ico = coin.id === 'sekee' ? '🥇' : coin.id === 'nim' ? '🌗' : coin.id === 'rob' ? '🌘' : coin.id === 'gerami' ? '✨' : '🪙'; return `
+              <div class="m3-crypto-tile m3-coin-tile" data-coin-id="${e(coin.id)}">
+                <div class="m3-crypto-top"><span class="m3-coin-ico notranslate" aria-hidden="true">${ico}</span><span class="m3-crypto-name">${e(coin.nameFa)}</span><span class="m3-market-chg notranslate${chg.cls}">${chg.txt}</span><button type="button" class="m3-mini-chart-btn" data-open-chart="${e(coin.id)}" title="نمودار">📈</button></div>
+                <strong class="m3-crypto-main notranslate">${coin.priceToman ? `${fmtFa(coin.priceToman)} تومان` : '---'}</strong>
+              </div>`; }).join('')}
+          </div>
+          <div class="m3-subsec-head"><span data-i18n="marketCryptoHead">💎 تتر و ارزهای دیجیتال</span></div>
           <div id="marketCryptoGrid" class="m3-market-crypto-grid is-expanded">
             ${market.crypto.items.map((coin) => { const chg = fmtChg(coin.change24h, 2); return `
               <div class="m3-crypto-tile" data-coin="${e(coin.id)}">
