@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="cosmic">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مستندات مهندسی و دیاگرام‌های استاندارد SilentGalaxy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    :root { --bg:#070b14; --card:#ffffff; --ink:#0f172a; --muted:#475569; --soft:#64748b; --line:#cbd5e1; --sky:#0284c7; --violet:#7c3aed; --emerald:#059669; --amber:#d97706; --rose:#e11d48; --cf:#ea580c; }
+    html[data-theme="paper"] { --bg:#e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 18px 20px 44px; background: radial-gradient(circle at 15% 10%, rgba(56,189,248,.16), transparent 38%), radial-gradient(circle at 85% 20%, rgba(167,139,250,.15), transparent 40%), var(--bg); color: var(--ink); font-family: 'Vazirmatn','Segoe UI',Tahoma,sans-serif; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { position: sticky; top: 10px; z-index: 60; max-width: 1160px; margin: 0 auto 18px; padding: 10px 16px; background: rgba(15,23,42,.9); backdrop-filter: blur(14px); color: #f8fafc; border: 1px solid rgba(148,163,184,.28); border-radius: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 16px 36px rgba(0,0,0,.35); }
+    .tb-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tb-btn { border: 1px solid rgba(148,163,184,.35); background: rgba(255,255,255,.08); color: #f8fafc; border-radius: 9px; padding: 6px 12px; font: 700 12px 'Vazirmatn',sans-serif; cursor: pointer; }
+    .tb-btn.primary { background: linear-gradient(135deg,#0284c7,#7c3aed); border-color: transparent; }
+    .tb-chk { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #cbd5e1; cursor: pointer; padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,.06); }
+    .sheet { width: 1160px; height: 760px; margin: 0 auto 24px; padding: 20px 26px 14px; background: var(--card); border-radius: 18px; box-shadow: 0 18px 48px rgba(2,132,199,.16); border: 1px solid #cbd5e1; display: flex; flex-direction: column; justify-content: space-between; break-after: page; page-break-after: always; overflow: hidden; }
+    .sheet:last-of-type { break-after: auto; page-break-after: auto; }
+    body.hide-apx .apx-sheet { display: none !important; }
+    .cover { background: radial-gradient(circle at 8% 12%, rgba(2,132,199,.11), transparent 36%), radial-gradient(circle at 92% 88%, rgba(124,58,237,.11), transparent 36%), #ffffff; }
+    .cover-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+    .kicker { background: #eff6ff; color: #0369a1; border: 1px solid #bae6fd; padding: 4px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .cover h1 { margin: 16px 0 8px; font-size: 29px; font-weight: 900; color: #0f172a; }
+    .cover-lead { margin: 0 0 18px; font-size: 14px; color: var(--muted); max-width: 960px; }
+    .phases-strip { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; margin-bottom: 18px; }
+    .phase-pill { display: block; text-decoration: none; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 13px; padding: 10px 11px; box-shadow: 0 4px 0 #0284c7; transition: .15s ease; }
+    .phase-pill:hover { transform: translateY(-2px); background: #f0f9ff; }
+    .phase-pill span { display: block; font: 800 10.5px 'JetBrains Mono',sans-serif; color: #0284c7; }
+    .phase-pill b { display: block; font-size: 12.2px; color: #0f172a; margin: 2px 0; }
+    .phase-pill small { display: block; font-size: 10.5px; color: var(--soft); }
+    .cover-meta { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+    .cmeta { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 10px 12px; font-size: 11.5px; color: #334155; }
+    .cmeta b { display: block; color: #0f172a; font-size: 12px; margin-bottom: 2px; }
+    .cmeta code { font: 600 10.5px 'JetBrains Mono',monospace; color: #0369a1; direction: ltr; display: inline-block; }
+    .toc-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; flex: 1; align-items: stretch; margin: 6px 0; }
+    .toc-list { display: flex; flex-direction: column; gap: 4.5px; }
+    .toc-link { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-decoration: none; background: #f8fafc; border: 1px solid #cbd5e1; border-right: 4px solid #0284c7; border-radius: 9px; padding: 5px 11px; color: #0f172a; transition: .15s; }
+    .toc-link:hover { background: #eff6ff; border-color: #0284c7; }
+    .toc-link strong { font-size: 12px; }
+    .toc-link span { font: 600 10px 'JetBrains Mono',monospace; color: #0369a1; background: #e0f2fe; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .srs-col { display: grid; grid-template-rows: repeat(3, 1fr); gap: 8px; }
+    .srs-box { background: #f8fafc; border: 1px solid #cbd5e1; border-right: 4px solid #059669; border-radius: 11px; padding: 9px 12px; }
+    .srs-box h3 { margin: 0 0 4px; font-size: 12.2px; font-weight: 800; color: #0f172a; }
+    .srs-box ul { margin: 0; padding-right: 16px; font-size: 11px; color: #334155; }
+    .sheet-head { border-bottom: 1.5px solid #e2e8f0; padding-bottom: 7px; margin-bottom: 8px; }
+    .head-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .badges { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .std-badge { font: 700 10.5px 'JetBrains Mono',sans-serif; padding: 3px 10px; border-radius: 999px; background: #0f172a; color: #f8fafc; direction: ltr; }
+    .phase-badge { font-size: 10.8px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #0369a1; border: 1px solid #bae6fd; }
+    .view-tabs { display: inline-flex; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 9px; padding: 2px; gap: 3px; }
+    .vtab { border: 0; background: transparent; border-radius: 7px; padding: 4px 10px; font: 700 10.8px 'Vazirmatn',sans-serif; color: #475569; cursor: pointer; }
+    .vtab.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+    .sheet-head h2 { margin: 0 0 2px; font-size: 17px; font-weight: 800; color: #0f172a; }
+    .sheet-desc { margin: 0; font-size: 11.8px; color: var(--muted); }
+    .pane { display: none; flex: 1; min-height: 0; }
+    .pane.active { display: flex; flex-direction: column; }
+    .diagram-frame { flex: 1; display: flex; align-items: center; justify-content: center; border: 1.5px solid #e2e8f0; border-radius: 13px; background: radial-gradient(#cbd5e1 .9px, transparent .9px) 0 0 / 16px 16px, linear-gradient(180deg,#fcfdff,#f8fafc); padding: 6px; overflow: hidden; }
+    .diagram-frame svg { width: 100%; height: auto; max-height: 500px; direction: ltr; display: block; font-family: 'Vazirmatn','Segoe UI',Tahoma,sans-serif; }
+    svg text { user-select: none; }
+    .st { font-size: 12px; font-weight: 800; fill: #0f172a; } .sw { font-size: 12px; font-weight: 800; fill: #ffffff; }
+    .ss { font-size: 10.2px; font-weight: 500; fill: #475569; } .ssw { font-size: 10.2px; font-weight: 500; fill: #e2e8f0; }
+    .sm { font: 600 9.6px 'JetBrains Mono',monospace; fill: #0369a1; } .smw { font: 600 9.6px 'JetBrains Mono',monospace; fill: #bae6fd; }
+    .sl { font-size: 10px; font-weight: 700; fill: #1e293b; }
+    #sec-3 .sm, #sec-3 .sl { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+    .sheet { transition: transform .2s ease, box-shadow .2s ease; }
+    .toolbar { transition: opacity .2s ease; }
+    .puml-card { flex: 1; display: flex; flex-direction: column; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #0b1220; color: #e2e8f0; overflow: hidden; }
+    .puml-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 13px; background: #111b2e; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
+    .puml-bar span { font: 700 11px 'JetBrains Mono',monospace; color: #38bdf8; direction: ltr; }
+    .puml-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pbtn, .pdf-pill { border: 1px solid #334155; background: #1e293b; color: #f8fafc; border-radius: 7px; padding: 4px 10px; font: 700 10.8px 'Vazirmatn',sans-serif; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .pbtn.run { background: linear-gradient(135deg,#059669,#0284c7); border-color: transparent; }
+    .puml-code { margin: 0; padding: 11px 14px; font: 500 10.6px/1.44 'JetBrains Mono',monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; direction: ltr; text-align: left; overflow: auto; max-height: 430px; white-space: pre-wrap; word-break: break-word; color: #e2e8f0; }
+    .puml-live { display: none; background: #ffffff; padding: 10px; text-align: center; max-height: 430px; overflow: auto; border-top: 1px solid #cbd5e1; }
+    .puml-live img { max-width: 100%; height: auto; }
+    .apx-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; flex: 1; min-height: 0; }
+    .apx-card { display: flex; flex-direction: column; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #f8fafc; overflow: hidden; }
+    .apx-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 11px; background: #0f172a; color: #f8fafc; }
+    .apx-head b { font: 700 11px 'JetBrains Mono',monospace; color: #38bdf8; direction: ltr; }
+    .apx-links { display: flex; gap: 6px; }
+    .apx-link { font: 700 10px 'Vazirmatn',sans-serif; text-decoration: none; padding: 3px 8px; border-radius: 6px; background: #0284c7; color: #fff; }
+    .apx-link.alt { background: #334155; }
+    .apx-pre { margin: 0; padding: 9px 11px; font: 500 9.6px/1.38 'JetBrains Mono',monospace; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; direction: ltr; text-align: left; white-space: pre-wrap; word-break: break-word; color: #0f172a; background: #ffffff; flex: 1; overflow: hidden; }
+    .sheet-foot { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 7px; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
+    .tk { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 4px 9px; font-size: 10.4px; color: #334155; }
+    .pdf-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 7px; padding: 6px 12px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 10.8px; }
+    .nav-grp { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nbtn { text-decoration: none; padding: 3px 9px; border-radius: 7px; background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; font-weight: 700; font-size: 10.5px; }
+    .nbtn.toc { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .nbtn.puml { background: #059669; color: #fff; border-color: #059669; }
+    .nbtn.code { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .nbtn.web { background: #eff6ff; color: #0369a1; border-color: #7dd3fc; }
+    .nbtn.gh { background: #f8fafc; color: #0f172a; border-color: #94a3b8; }
+    .pg-ind { font: 700 10.5px 'Vazirmatn',sans-serif; color: #475569; }
+    #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(80px); background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 11px; font-size: 12px; font-weight: 700; z-index: 99; transition: .25s ease; }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    @media print { body { background: #fff !important; padding: 0; } .toolbar, .view-tabs, #toast { display: none !important; } .sheet { width: 297mm; height: 209.5mm; max-height: 209.5mm; margin: 0; padding: 8mm 11mm 7mm; border: 0; border-radius: 0; box-shadow: none; } .diagram-frame svg { max-height: 132mm; } .pane-svg { display: flex !important; } .pane-puml { display: none !important; } .puml-code, .apx-pre { overflow: visible !important; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>🌌 <strong>مستندات مهندسی و ارائه PDF استاندارد SilentGalaxy</strong> · <small>دارای ناوبری داخلی PDF + لینک تست مستقیم در editor.plantuml.com</small></div>
+    <div class="tb-actions">
+      <button type="button" class="tb-btn" id="btnTheme">🌓 تغییر تم</button>
+      <label class="tb-chk"><input type="checkbox" id="chkApx" checked> ضمیمه صفحات کد PlantUML در PDF</label>
+      <button type="button" class="tb-btn primary" onclick="window.print()">🖨️ ذخیره / چاپ PDF استاندارد</button>
+    </div>
+  </div>
+  <main id="diagrams-root">
+    <section id="cover" class="sheet cover">
+      <div class="cover-bar"><span class="kicker">📘 گزارش پروژه آزمایشگاه مهندسی نرم‌افزار · منطبق بر ۶ فاز UML 2.5 / C4 / ISO-OSI / OWASP</span><span class="std-badge">silentgalaxy.ir · MVC-L · Cloudflare Edge</span></div>
+      <div>
+        <h1>تحلیل مهندسی نرم‌افزار و مدل‌سازی جامع سامانه SilentGalaxy</h1>
+        <p class="cover-lead">این مستند مهندسی بر پایه کدهای مخزن <b>SilentGalaxy-ai</b> تدوین شده است؛ برای استفاده حرفه‌ای در ارائه کلاسی و چاپ PDF، تمام صفحات دارای <b>فهرست پرش سریع</b>، <b>دکمه‌های صفحه قبل/بعد/بازگشت به فهرست</b> و <b>لینک کلیک‌پذیر تست هر دیاگرام در editor.plantuml.com</b> هستند.</p>
+        <div class="phases-strip">
+          <a href="#sec-1" class="phase-pill"><span>PHASE 01</span><b>مقدمه‌ای بر UML</b><small>مسئله، نیازها و C4</small></a>
+          <a href="#sec-2" class="phase-pill" style="box-shadow:0 4px 0 #059669"><span>PHASE 02</span><b>رسم Use Case</b><small>بازیگران و سرویس‌ها</small></a>
+          <a href="#sec-3" class="phase-pill" style="box-shadow:0 4px 0 #7c3aed"><span>PHASE 03</span><b>مدل‌سازی جریان</b><small>Sequence، OSI، Activity</small></a>
+          <a href="#sec-5" class="phase-pill" style="box-shadow:0 4px 0 #0f172a"><span>PHASE 04</span><b>طراحی کلاس و داده</b><small>Class، MVC-L و ERD</small></a>
+          <a href="#sec-6" class="phase-pill" style="box-shadow:0 4px 0 #d97706"><span>PHASE 05</span><b>نمودار حالت</b><small>State Machine سیستم</small></a>
+          <a href="#sec-7" class="phase-pill" style="box-shadow:0 4px 0 #ea580c"><span>PHASE 06</span><b>معماری فیزیکی</b><small>نمودار استقرار کلادفلر</small></a>
+        </div>
+        <div class="cover-meta">
+          <div class="cmeta"><b>🌐 آدرس زنده و مخزن</b><a href="https://silentgalaxy.ir/" target="_blank" style="text-decoration:none"><code>https://silentgalaxy.ir</code></a><br><a href="https://github.com/Silent-Galaxy/SilentGalaxy-ai" target="_blank" style="text-decoration:none"><code>Silent-Galaxy/SilentGalaxy-ai</code></a></div>
+          <div class="cmeta"><b>🏛️ معماری نرم‌افزار</b>الگوی <code>OpenCart MVC-L</code><br>تایپ‌اسکریپت بدون فریم‌ورک</div>
+          <div class="cmeta"><b>☁️ زیرساخت و دیتابیس</b><code>Cloudflare Workers + D1</code><br>۱۳ جدول در ۸ مایگریشن (هزینه $0)</div>
+          <div class="cmeta"><b>🧩 قابلیت تست زنده</b>تمام کدهای استاندارد <code>@startuml</code><br>آماده اجرا در <code>editor.plantuml.com</code></div>
+        </div>
+      </div>
+      <div class="pdf-nav" data-has-ext="1">
+        <div class="nav-grp"><a href="#toc" class="nbtn toc">📑 رفتن به فهرست مطالب و نیازمندی‌ها</a></div>
+        <span class="pg-ind">صفحه ۱ از ۱۶</span>
+        <div class="nav-grp"><a href="https://silentgalaxy.ir/" target="_blank" class="nbtn web">🌐 سایت زنده</a><a href="https://github.com/Silent-Galaxy/SilentGalaxy-ai" target="_blank" class="nbtn gh">💻 گیت‌هاب</a><a href="#toc" class="nbtn">صفحه بعدی (فهرست) ←</a></div>
+      </div>
+    </section>
+
+    <section id="toc" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top"><div class="badges"><span class="std-badge">IEEE 830 SRS · Interactive Table of Contents</span><span class="phase-badge">فهرست پرش سریع PDF + مشخصات نیازمندی‌ها</span></div></div>
+        <h2>فهرست مطالب تعاملی و خلاصه مهندسی نیازمندی‌ها (SRS)</h2>
+        <p class="sheet-desc">در نسخه PDF روی هر ردیف فهرست کلیک کنید تا مستقیماً به همان صفحه بروید؛ در انتهای مستند نیز کدهای استاندارد PlantUML برای کپی یا اجرای مستقیم آنلاین قرار گرفته‌اند.</p>
+      </div>
+      <div class="toc-layout">
+        <div class="toc-list">
+          <a href="#sec-1" class="toc-link"><strong>۱. فاز ۱ — تحلیل مسئله، محدوده، سخت‌افزار و C4 Context</strong><span>صفحه ۳ · C4 Level 1</span></a>
+          <a href="#sec-2" class="toc-link" style="border-right-color:#059669"><strong>۲. فاز ۲ — نمودار مورد کاربرد (بازیگران، سرویس‌ها و روابط)</strong><span>صفحه ۴ · Use Case</span></a>
+          <a href="#sec-3" class="toc-link" style="border-right-color:#7c3aed"><strong>۳. فاز ۳ (الف) — نمودار توالی تعامل کاربر عادی و مدیر</strong><span>صفحه ۵ · Sequence</span></a>
+          <a href="#sec-4" class="toc-link" style="border-right-color:#e11d48"><strong>۴. فاز ۳ (ب) — جریان امنیت دفاع در عمق و ۷ لایه OSI</strong><span>صفحه ۶ · Security &amp; OSI</span></a>
+          <a href="#sec-8" class="toc-link" style="border-right-color:#0891b2"><strong>۵. فاز ۳ (ج) — نمودار فعالیت و خطوط شنا (چرخه پروژه و SSR)</strong><span>صفحه ۷ · Activity Swimlane</span></a>
+          <a href="#sec-5" class="toc-link" style="border-right-color:#0f172a"><strong>۶. فاز ۴ (الف) — نمودار کلاس‌ها و ارتباط فایل‌های MVC-L</strong><span>صفحه ۸ · Class Diagram</span></a>
+          <a href="#sec-9" class="toc-link" style="border-right-color:#15803d"><strong>۷. فاز ۴ (ب) — نمودار رابطه‌ی موجودیت‌ها (ERD · ۱۳ جدول D1)</strong><span>صفحه ۹ · Database ERD</span></a>
+          <a href="#sec-6" class="toc-link" style="border-right-color:#d97706"><strong>۸. فاز ۵ — نمودار ماشین حالت (پروژه، نشست و کش بازار)</strong><span>صفحه ۱۰ · State Machine</span></a>
+          <a href="#sec-7" class="toc-link" style="border-right-color:#ea580c"><strong>۹. فاز ۶ — معماری فیزیکی و استقرار کلادفلر Edge</strong><span>صفحه ۱۱ · Deployment</span></a>
+          <a href="#puml-a1" class="toc-link apx-sheet" style="border-right-color:#64748b"><strong>۱۰. ضمیمه کدهای استاندارد PlantUML (کد ۱ تا ۹ + تست آنلاین)</strong><span>صفحات ۱۲ تا ۱۶</span></a>
+        </div>
+        <div class="srs-col">
+          <div class="srs-box"><h3>👥 کاربر کیست و مصرفش برای چیست؟</h3><ul><li><b>بازدیدکننده / کارفرما:</b> مشاهده زنده رزومه، درصد مراحل، لینک گیت‌هاب/دمو، واکنش ایموجی و نرخ لحظه‌ای بازار.</li><li><b>مدیر / توسعه‌دهنده:</b> مدیریت پروژه‌ها و مراحل، واکشی خودکار گیت‌هاب، تنظیم بخش‌ها، منابع و ممیزی ورود.</li></ul></div>
+          <div class="srs-box" style="border-right-color:#0284c7"><h3>🖥️ نیازمندی‌های سخت‌افزاری و نرم‌افزاری</h3><ul><li><b>سمت کلاینت:</b> هر گوشی یا رایانه دارای مرورگر مدرن (بدون نیاز به نصب اپ).</li><li><b>سمت سرور:</b> حذف کامل سرور/VPS فیزیکی؛ اجرا در Cloudflare Workers V8 Isolate + D1 SQLite.</li></ul></div>
+          <div class="srs-box" style="border-right-color:#7c3aed"><h3>📐 محدوده سیستم (In-Scope / Out-of-Scope)</h3><ul><li><b>داخل محدوده:</b> Edge SSR، شخصی‌سازی M3، آمار جلالی/حضور زنده، چارت بازار، امنیت PBKDF2 و CSRF.</li><li><b>خارج محدوده:</b> درگاه بانکی مستقیم (فقط لینک دونیت) و پنل چندادمینه (عمداً تک‌مالک).</li></ul></div>
+        </div>
+      </div>
+      <div class="pdf-nav" data-has-ext="1">
+        <div class="nav-grp"><a href="#cover" class="nbtn">→ صفحه قبلی (جلد)</a><a href="#cover" class="nbtn toc">🏠 صفحه اول</a></div>
+        <span class="pg-ind">صفحه ۲ از ۱۶</span>
+        <div class="nav-grp"><a href="https://silentgalaxy.ir/" target="_blank" class="nbtn web">🌐 سایت زنده</a><a href="https://github.com/Silent-Galaxy/SilentGalaxy-ai" target="_blank" class="nbtn gh">💻 گیت‌هاب</a><a href="#sec-1" class="nbtn">صفحه بعدی (فاز ۱) ←</a></div>
+      </div>
+    </section>
+    <section id="sec-1" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top">
+          <div class="badges"><span class="std-badge">C4 Level 1 · System Context + SRS</span><span class="phase-badge">فاز ۱: مقدمه‌ای بر UML، تحلیل مسئله، نیازها و محدوده</span></div>
+          <div class="view-tabs"><button type="button" class="vtab active" data-pane="pane-svg">✨ نمای گرافیکی</button><button type="button" class="vtab" data-pane="pane-puml">🧩 کد PlantUML</button></div>
+        </div>
+        <h2>فاز ۱ — تحلیل مسئله، شناخت کاربر، سخت‌افزار/نرم‌افزار، محدوده و C4 Context</h2>
+        <p class="sheet-desc">تشریح دقیق چرایی ساخت پروژه، تعیین کاربران هدف و نوع مصرف هر یک، نیازهای سخت‌افزاری و نرم‌افزاری، مرز محدوده سیستم (In/Out Scope) و جایگاه سامانه میان بازیگران و سرویس‌های بیرونی.</p>
+      </div>
+      <div class="pane pane-svg active"><div class="diagram-frame"><svg viewBox="0 0 1120 460">
+        <defs>
+          <filter id="ds1" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.1"/></filter>
+          <linearGradient id="gS1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient>
+          <marker id="m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0284c7"/></marker>
+          <marker id="m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#64748b"/></marker>
+        </defs>
+        <g filter="url(#ds1)">
+          <rect x="14" y="12" width="368" height="122" rx="13" fill="#fff" stroke="#fda4af" stroke-width="1.6"/>
+          <rect x="14" y="12" width="368" height="29" rx="13" fill="#ffe4e6"/><text x="198" y="31" text-anchor="middle" class="st" fill="#be123c" direction="rtl" unicode-bidi="embed">تحلیل مسئله و ارزش پیشنهادی</text>
+          <text x="198" y="58" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">مسئله: رزومه ایستا روند پیشرفت را نشان نمی‌دهد و سرور گران است.</text>
+          <text x="198" y="79" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">راه‌حل: پایگاه مهندسی زنده با نقشه راه، هاب منابع و رصد بازار.</text>
+          <text x="198" y="100" text-anchor="middle" class="sm">Build-in-Public · Edge SSR + D1 · Cost: $0/mo</text>
+          <text x="198" y="120" text-anchor="middle" class="ss" fill="#047857" direction="rtl" unicode-bidi="embed">سرویس نهایی: اثبات شفاف مهارت با مدیریت یکپارچه از لبه</text>
+        </g>
+        <g filter="url(#ds1)">
+          <rect x="14" y="146" width="368" height="146" rx="13" fill="#fff" stroke="#7dd3fc" stroke-width="1.6"/>
+          <rect x="14" y="146" width="368" height="29" rx="13" fill="#e0f2fe"/><text x="198" y="165" text-anchor="middle" class="st" fill="#0369a1" direction="rtl" unicode-bidi="embed">کاربر کیست و مصرفش برای چیست؟</text>
+          <text x="198" y="193" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">بازدیدکننده و کارفرما: بررسی پیشرفت واقعی پروژه، دمو و کد منبع</text>
+          <text x="198" y="214" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">مدیر و فریلنسر: ثبت مراحل، محاسبه ساعت کار و معرفی لینک دونیت</text>
+          <text x="198" y="235" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">دانشجو و استاد: مطالعه الگوی استاندارد و تمیز معماری وب مدرن</text>
+          <text x="198" y="256" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">کاربر روزمره: دسترسی سریع به ابزارهای منتخب و قیمت لحظه‌ای بازار</text>
+          <text x="198" y="278" text-anchor="middle" class="sm">Roles: Visitor · Recruiter · Owner · Learner</text>
+        </g>
+        <g filter="url(#ds1)">
+          <rect x="14" y="304" width="368" height="144" rx="13" fill="#fff" stroke="#a7f3d0" stroke-width="1.6"/>
+          <rect x="14" y="304" width="368" height="29" rx="13" fill="#d1fae5"/><text x="198" y="323" text-anchor="middle" class="st" fill="#047857" direction="rtl" unicode-bidi="embed">نیازمندی سخت‌افزار، نرم‌افزار و محدوده</text>
+          <text x="198" y="351" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">سخت‌افزار کاربر: هر موبایل یا رایانه · نرم‌افزار: مرورگر وب استاندارد</text>
+          <text x="198" y="372" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">سخت‌افزار سرور: صفر (بدون هاست/VPS)؛ اجرا روی کلادفلر و دیتابیس</text>
+          <text x="198" y="393" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">داخل محدوده: رندر سمت سرور، مراحل پروژه، آمار جلالی، بازار، امنیت</text>
+          <text x="198" y="414" text-anchor="middle" class="ss" fill="#be123c" direction="rtl" unicode-bidi="embed">خارج محدوده: درگاه پرداخت مستقیم بانکی و پنل چندکاربره ادمین</text>
+          <text x="198" y="435" text-anchor="middle" class="sm">Stack: TypeScript · Web Crypto · D1 (13 Tables)</text>
+        </g>
+        <rect x="400" y="106" width="706" height="236" rx="16" fill="#eff6ff" fill-opacity=".45" stroke="#0284c7" stroke-dasharray="7 5" stroke-width="1.6"/>
+        <text x="545" y="125" text-anchor="middle" class="sm">C4 System Boundary · SilentGalaxy Platform</text>
+        <g transform="translate(540,12)"><circle cx="0" cy="14" r="11" fill="#0f172a"/><path d="M-16,41 C-16,26 16,26 16,41 Z" fill="#0f172a"/><rect x="-92" y="45" width="184" height="44" rx="10" fill="#0f172a" filter="url(#ds1)"/><text x="0" y="64" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">بازدیدکننده / کارفرما</text><text x="0" y="81" text-anchor="middle" class="smw">Public User · Browser</text></g>
+        <g transform="translate(952,12)"><circle cx="0" cy="14" r="11" fill="#6d28d9"/><path d="M-16,41 C-16,26 16,26 16,41 Z" fill="#6d28d9"/><rect x="-92" y="45" width="184" height="44" rx="10" fill="#6d28d9" filter="url(#ds1)"/><text x="0" y="64" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">مدیر و توسعه‌دهنده</text><text x="0" y="81" text-anchor="middle" class="smw">System Owner · Admin</text></g>
+        <g filter="url(#ds1)">
+          <rect x="506" y="135" width="494" height="190" rx="16" fill="url(#gS1)"/>
+          <text x="753" y="161" text-anchor="middle" class="sw" style="font-size:14.5px" direction="rtl" unicode-bidi="embed">سامانه هوشمند و یکپارچه سایلنت‌گلکسی</text>
+          <text x="753" y="180" text-anchor="middle" class="smw">[Software System · silentgalaxy.ir · OpenCart MVC-L]</text>
+          <rect x="526" y="196" width="218" height="48" rx="9" fill="#fff" fill-opacity=".16"/><text x="635" y="216" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">پورتفولیو و نقشه راه</text><text x="635" y="234" text-anchor="middle" class="ssw" direction="rtl" unicode-bidi="embed">محاسبه خودکار ساعت و درصد</text>
+          <rect x="762" y="196" width="218" height="48" rx="9" fill="#fff" fill-opacity=".16"/><text x="871" y="216" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">هاب منابع و لینک دونیت</text><text x="871" y="234" text-anchor="middle" class="ssw" direction="rtl" unicode-bidi="embed">دسته‌بندی پویا و مدیریت ابزارها</text>
+          <rect x="526" y="254" width="218" height="48" rx="9" fill="#fff" fill-opacity=".16"/><text x="635" y="274" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">نوار زنده و ساعت تهران</text><text x="635" y="292" text-anchor="middle" class="ssw" direction="rtl" unicode-bidi="embed">آمار جلالی و حضور آنلاین</text>
+          <rect x="762" y="254" width="218" height="48" rx="9" fill="#fff" fill-opacity=".16"/><text x="871" y="274" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">داک بازار و ظاهر متریال</text><text x="871" y="292" text-anchor="middle" class="ssw" direction="rtl" unicode-bidi="embed">چارت قیمت‌ها + ۲۰ فونت و ۳ تم</text>
+        </g>
+        <path d="M540,101 C540,122 615,118 635,133" fill="none" stroke="#0284c7" stroke-width="2.2" marker-end="url(#m1)"/>
+        <path d="M952,101 C952,122 885,118 865,133" fill="none" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#m1)"/>
+        <g filter="url(#ds1)">
+          <rect x="406" y="362" width="214" height="86" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><text x="513" y="388" text-anchor="middle" class="st">GitHub REST API</text><text x="513" y="409" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">واکشی ستاره، فورک و تگ‌ها</text><text x="513" y="430" text-anchor="middle" class="sm">api.github.com/repos/*</text>
+          <rect x="642" y="362" width="234" height="86" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><text x="759" y="388" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">سرویس‌های نرخ بازار و ارز</text><text x="759" y="409" text-anchor="middle" class="ss">Nobitex · Kifpool · TGJU · Bybit</text><text x="759" y="430" text-anchor="middle" class="sm">Promise.allSettled + Cache</text>
+          <rect x="898" y="362" width="204" height="86" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><text x="1000" y="388" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">سرویس فونت و ترجمه</text><text x="1000" y="409" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">۲۰ فونت وب و ترجمه آنی صفحه</text><text x="1000" y="430" text-anchor="middle" class="sm">jsDelivr / Google Translate</text>
+        </g>
+        <path d="M620,325 C580,345 540,345 513,360" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
+        <path d="M759,325 L759,360" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
+        <path d="M890,325 C930,345 970,345 1000,360" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#m2)"/>
+      </svg></div></div>
+      <div class="pane pane-puml"><div class="puml-card">
+        <div class="puml-bar"><span>01_c4_context_srs.puml</span><div class="puml-btns"><button type="button" class="pbtn" data-act="copy">📋 کپی کد</button><a class="pbtn run" target="_blank" data-puml-for="puml-1" href="https://editor.plantuml.com/">🚀 اجرا در editor.plantuml.com</a><button type="button" class="pbtn" data-act="live">🌐 پیش‌نمایش SVG</button></div></div>
+        <pre id="puml-1" class="puml-code">@startuml
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam defaultFontName DejaVu Sans
+title C4 Level 1 - SilentGalaxy System Context &amp; Stakeholders
+
+actor "بازدیدکننده / کارفرما" as Visitor #0284C7
+actor "مدیر و توسعه‌دهنده" as Admin #7C3AED
+
+rectangle "SilentGalaxy Edge Platform\n[Cloudflare Workers + D1 + MVC-L | Cost: $0]\n- ردیاب مراحل پروژه و نقشه راه\n- هاب منابع و ربات‌ها\n- نوار زنده حضور و ساعت تهران\n- داشبورد بازار و شخصی‌سازی M3" as Sys #DBEAFE
+
+cloud "GitHub REST API\n(واکشی ستاره و فورک)" as GH #F1F5F9
+cloud "Market &amp; Crypto APIs\n(Nobitex, Kifpool, TGJU, CoinGecko)" as MKT #F1F5F9
+cloud "Google Fonts &amp; Translate\n(۲۰ فونت و ترجمه آنی)" as GF #F1F5F9
+
+Visitor --&gt; Sys : HTTPS (مرور، فیلتر، واکنش ایموجی)
+Admin --&gt; Sys : HTTPS + CSRF (مدیریت پروژه، بخش و امنیت)
+Sys ..&gt; GH : fetch_github (JSON)
+Sys ..&gt; MKT : Promise.allSettled (5s Timeout)
+Sys ..&gt; GF : WOFF2 Preload &amp; Widget
+@enduml</pre>
+        <div class="puml-live"></div>
+      </div></div>
+      <div class="pdf-nav">
+        <div class="nav-grp"><a href="#toc" class="nbtn">→ قبلی (فهرست)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#puml-a1" class="nbtn code apx-sheet">🧩 کد PlantUML</a><a class="nbtn puml" target="_blank" data-puml-for="puml-1" href="https://editor.plantuml.com/">🚀 تست آنلاین</a></div>
+        <span class="pg-ind">صفحه ۳ از <span class="pg-tot">۱۳</span> · فاز ۱ (C4 Context)</span>
+        <div class="nav-grp"><a href="#sec-2" class="nbtn">بعدی (فاز ۲: Use Case) ←</a></div>
+      </div>
+    </section>
+
+    <section id="sec-2" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top">
+          <div class="badges"><span class="std-badge">UML 2.5 · Use Case Diagram</span><span class="phase-badge">فاز ۲: رسم نمودار مورد کاربرد (بازیگران و سرویس‌ها)</span></div>
+          <div class="view-tabs"><button type="button" class="vtab active" data-pane="pane-svg">✨ نمای گرافیکی</button><button type="button" class="vtab" data-pane="pane-puml">🧩 کد PlantUML</button></div>
+        </div>
+        <h2>فاز ۲ — نمودار مورد کاربرد (Use Case): سرویس‌ها، &lt;&lt;include&gt;&gt; و &lt;&lt;extend&gt;&gt;</h2>
+        <p class="sheet-desc">نمایش کامل سرویس‌های سامانه برای بازیگران انسانی و سیستم‌های بیرونی درون مرز رسمی UML همراه با روابط اجباری («include») و توسعه‌دهنده («extend»).</p>
+      </div>
+      <div class="pane pane-svg active"><div class="diagram-frame"><svg viewBox="0 0 1120 460">
+        <defs>
+          <filter id="ds2" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.09"/></filter>
+          <marker id="inc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#7c3aed" stroke-width="1.8"/></marker>
+          <marker id="gen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1,1 L11,6 L1,11 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/></marker>
+        </defs>
+        <g transform="translate(88,44)"><circle cx="0" cy="14" r="12" fill="none" stroke="#0284c7" stroke-width="2.5"/><line x1="0" y1="26" x2="0" y2="62" stroke="#0284c7" stroke-width="2.5"/><line x1="-22" y1="40" x2="22" y2="40" stroke="#0284c7" stroke-width="2.5"/><line x1="0" y1="62" x2="-18" y2="92" stroke="#0284c7" stroke-width="2.5"/><line x1="0" y1="62" x2="18" y2="92" stroke="#0284c7" stroke-width="2.5"/><text x="0" y="111" text-anchor="middle" class="st" fill="#0369a1" direction="rtl" unicode-bidi="embed">بازدیدکننده عادی</text><text x="0" y="126" text-anchor="middle" class="sm">Visitor</text></g>
+        <g transform="translate(88,274)"><circle cx="0" cy="14" r="12" fill="none" stroke="#059669" stroke-width="2.5"/><line x1="0" y1="26" x2="0" y2="62" stroke="#059669" stroke-width="2.5"/><line x1="-22" y1="40" x2="22" y2="40" stroke="#059669" stroke-width="2.5"/><line x1="0" y1="62" x2="-18" y2="92" stroke="#059669" stroke-width="2.5"/><line x1="0" y1="62" x2="18" y2="92" stroke="#059669" stroke-width="2.5"/><text x="0" y="111" text-anchor="middle" class="st" fill="#047857" direction="rtl" unicode-bidi="embed">کارفرما / ارزیاب</text><text x="0" y="126" text-anchor="middle" class="sm">Recruiter</text></g>
+        <line x1="88" y1="266" x2="88" y2="182" stroke="#0f172a" stroke-width="1.8" marker-end="url(#gen)"/>
+        <rect x="202" y="10" width="706" height="440" rx="16" fill="#ffffff" fill-opacity=".88" stroke="#0f172a" stroke-width="1.8"/>
+        <rect x="202" y="10" width="706" height="30" rx="16" fill="#0f172a"/><text x="555" y="29" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">مرز سیستم سایلنت‌گلکسی (Use Case System Boundary)</text>
+        <g filter="url(#ds2)">
+          <ellipse cx="368" cy="80" rx="138" ry="27" fill="#eff6ff" stroke="#0284c7" stroke-width="1.6"/><text x="368" y="77" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">مشاهده رزومه، مهارت‌ها و دونیت</text><text x="368" y="93" text-anchor="middle" class="sm">UC1 · Hero &amp; Donation</text>
+          <ellipse cx="368" cy="150" rx="138" ry="27" fill="#eff6ff" stroke="#0284c7" stroke-width="1.6"/><text x="368" y="147" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">جستجو، فیلتر و نقشه راه پروژه</text><text x="368" y="163" text-anchor="middle" class="sm">UC2 · Projects &amp; Roadmap</text>
+          <ellipse cx="368" cy="220" rx="138" ry="27" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/><text x="368" y="217" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">رصد نرخ بازار، ساعت و حضور زنده</text><text x="368" y="233" text-anchor="middle" class="sm">UC3 · Market &amp; Live Presence</text>
+          <ellipse cx="368" cy="290" rx="138" ry="27" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/><text x="368" y="287" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">ثبت واکنش ایموجی و کلیک گیت‌هاب</text><text x="368" y="303" text-anchor="middle" class="sm">UC4 · Reactions &amp; Analytics</text>
+          <ellipse cx="368" cy="360" rx="138" ry="27" fill="#eff6ff" stroke="#0284c7" stroke-width="1.6"/><text x="368" y="357" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">شخصی‌سازی پوسته، رنگ و فونت‌ها</text><text x="368" y="373" text-anchor="middle" class="sm">UC5 · Material 3 (20 Fonts)</text>
+          <ellipse cx="728" cy="78" rx="142" ry="26" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/><text x="728" y="75" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">راه‌اندازی و ورود امن مدیر</text><text x="728" y="91" text-anchor="middle" class="sm">UC6 · /admin/setup &amp; /login</text>
+          <ellipse cx="728" cy="148" rx="142" ry="26" fill="#fff1f2" stroke="#e11d48" stroke-width="1.6"/><text x="728" y="145" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">قفل آی‌پی، رمزنگاری و تایید توکن</text><text x="728" y="161" text-anchor="middle" class="sm">UC7 · IP Lock + PBKDF2 + CSRF</text>
+          <ellipse cx="728" cy="218" rx="142" ry="26" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/><text x="728" y="215" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">مدیریت پروژه‌ها و تیک مراحل</text><text x="728" y="231" text-anchor="middle" class="sm">UC8 · Projects &amp; Stages CRUD</text>
+          <ellipse cx="728" cy="288" rx="142" ry="26" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="728" y="285" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">محاسبه خودکار ساعت و درصد پیشرفت</text><text x="728" y="301" text-anchor="middle" class="sm">UC9 · computeProjectMetrics()</text>
+          <ellipse cx="728" cy="358" rx="142" ry="26" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/><text x="728" y="355" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">واکشی خودکار متادیتای گیت‌هاب</text><text x="728" y="371" text-anchor="middle" class="sm">UC10 · fetchGitHubRepoData()</text>
+          <ellipse cx="728" cy="418" rx="142" ry="23" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.6"/><text x="728" y="415" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">مدیریت بخش، منابع و تاریخچه ورود</text><text x="728" y="430" text-anchor="middle" class="sm">UC11 · Sections, Resources &amp; Audit</text>
+        </g>
+        <line x1="728" y1="104" x2="728" y2="120" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#inc)"/><text x="782" y="116" class="sm" fill="#6d28d9">&lt;&lt;include&gt;&gt;</text>
+        <line x1="728" y1="244" x2="728" y2="260" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#inc)"/><text x="782" y="256" class="sm" fill="#6d28d9">&lt;&lt;include&gt;&gt;</text>
+        <path d="M586,358 C535,328 535,246 586,218" fill="none" stroke="#059669" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#inc)"/><text x="536" y="294" text-anchor="middle" class="sm" fill="#047857">&lt;&lt;extend&gt;&gt;</text>
+        <line x1="114" y1="86" x2="228" y2="80" stroke="#0284c7" stroke-width="1.5"/><line x1="114" y1="92" x2="228" y2="150" stroke="#0284c7" stroke-width="1.5"/><line x1="114" y1="100" x2="228" y2="220" stroke="#059669" stroke-width="1.5"/><line x1="114" y1="106" x2="228" y2="290" stroke="#059669" stroke-width="1.5"/><line x1="114" y1="114" x2="228" y2="360" stroke="#0284c7" stroke-width="1.5"/>
+        <line x1="114" y1="308" x2="228" y2="152" stroke="#059669" stroke-width="1.5" stroke-dasharray="3 3"/><line x1="114" y1="314" x2="228" y2="290" stroke="#059669" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <g transform="translate(1024,50)"><circle cx="0" cy="14" r="12" fill="none" stroke="#7c3aed" stroke-width="2.5"/><line x1="0" y1="26" x2="0" y2="62" stroke="#7c3aed" stroke-width="2.5"/><line x1="-22" y1="40" x2="22" y2="40" stroke="#7c3aed" stroke-width="2.5"/><line x1="0" y1="62" x2="-18" y2="92" stroke="#7c3aed" stroke-width="2.5"/><line x1="0" y1="62" x2="18" y2="92" stroke="#7c3aed" stroke-width="2.5"/><text x="0" y="111" text-anchor="middle" class="st" fill="#5b21b6" direction="rtl" unicode-bidi="embed">مدیر سیستم</text><text x="0" y="126" text-anchor="middle" class="sm">Admin</text></g>
+        <line x1="998" y1="86" x2="872" y2="78" stroke="#7c3aed" stroke-width="1.6"/><line x1="998" y1="98" x2="872" y2="218" stroke="#7c3aed" stroke-width="1.6"/><line x1="998" y1="110" x2="872" y2="414" stroke="#7c3aed" stroke-width="1.6"/>
+        <rect x="932" y="232" width="174" height="66" rx="11" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><text x="1019" y="256" text-anchor="middle" class="sm">&lt;&lt;system&gt;&gt;</text><text x="1019" y="277" text-anchor="middle" class="st">GitHub API</text>
+        <rect x="932" y="324" width="174" height="66" rx="11" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><text x="1019" y="348" text-anchor="middle" class="sm">&lt;&lt;system&gt;&gt;</text><text x="1019" y="369" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">فید بازار و گوگل</text>
+        <line x1="872" y1="358" x2="930" y2="268" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/><path d="M506,220 C580,255 850,335 930,356" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="4 3"/>
+      </svg></div></div>
+      <div class="pane pane-puml"><div class="puml-card">
+        <div class="puml-bar"><span>02_uml_use_case.puml</span><div class="puml-btns"><button type="button" class="pbtn" data-act="copy">📋 کپی کد</button><a class="pbtn run" target="_blank" data-puml-for="puml-2" href="https://editor.plantuml.com/">🚀 اجرا در editor.plantuml.com</a><button type="button" class="pbtn" data-act="live">🌐 پیش‌نمایش SVG</button></div></div>
+        <pre id="puml-2" class="puml-code">@startuml
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam roundCorner 12
+skinparam defaultFontName DejaVu Sans
+title UML 2.5 Use Case - SilentGalaxy
+
+actor "بازدیدکننده عادی" as Visitor #0284C7
+actor "کارفرما / ارزیاب" as Recruiter #059669
+Recruiter --|&gt; Visitor
+
+rectangle "SilentGalaxy System Boundary" {
+  usecase "مشاهده رزومه و دونیت" as UC1
+  usecase "جستجو، فیلتر و نقشه راه" as UC2
+  usecase "رصد بازار، ساعت و حضور زنده" as UC3
+  usecase "واکنش ایموجی و شخصی‌سازی M3" as UC4
+  usecase "ورود امن مدیر" as UC5
+  usecase "قفل IP، PBKDF2 و CSRF" as UC6
+  usecase "مدیریت پروژه و تیک مراحل" as UC7
+  usecase "محاسبه خودکار ساعت و درصد" as UC8
+  usecase "واکشی خودکار از GitHub" as UC9
+  usecase "مدیریت بخش، منابع و Audit" as UC10
+
+  UC5 ..&gt; UC6 : &lt;&lt;include&gt;&gt;
+  UC7 ..&gt; UC8 : &lt;&lt;include&gt;&gt;
+  UC9 ..&gt; UC7 : &lt;&lt;extend&gt;&gt;
+}
+
+actor "مدیر سیستم" as Admin #7C3AED
+actor "GitHub API" as GH &lt;&lt;system&gt;&gt;
+actor "Market &amp; Fonts" as MKT &lt;&lt;system&gt;&gt;
+
+Visitor --&gt; UC1
+Visitor --&gt; UC2
+Visitor --&gt; UC3
+Visitor --&gt; UC4
+Admin --&gt; UC5
+Admin --&gt; UC7
+Admin --&gt; UC10
+UC3 ..&gt; MKT
+UC9 ..&gt; GH
+@enduml</pre>
+        <div class="puml-live"></div>
+      </div></div>
+      <div class="pdf-nav">
+        <div class="nav-grp"><a href="#sec-1" class="nbtn">→ قبلی (فاز ۱)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#puml-a1" class="nbtn code apx-sheet">🧩 کد PlantUML</a><a class="nbtn puml" target="_blank" data-puml-for="puml-2" href="https://editor.plantuml.com/">🚀 تست آنلاین</a></div>
+        <span class="pg-ind">صفحه ۴ از <span class="pg-tot">۱۳</span> · فاز ۲ (Use Case)</span>
+        <div class="nav-grp"><a href="#sec-3" class="nbtn">بعدی (فاز ۳: Sequence) ←</a></div>
+      </div>
+    </section>
+    <section id="sec-3" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top">
+          <div class="badges"><span class="std-badge">UML 2.5 · Sequence Diagram</span><span class="phase-badge">فاز ۳ (الف): مدل‌سازی جریان تعامل کاربر و مدیر</span></div>
+          <div class="view-tabs"><button type="button" class="vtab active" data-pane="pane-svg">✨ نمای گرافیکی</button><button type="button" class="vtab" data-pane="pane-puml">🧩 کد PlantUML</button></div>
+        </div>
+        <h2>فاز ۳ (الف) — جریان تعامل بازدیدکننده عادی و مدیر سیستم (UML Sequence)</h2>
+        <p class="sheet-desc">ترسیم دقیق توالی فراخوانی‌ها در دو حالت متناوب (alt): بخش بالایی برای بازدیدکننده عادی (رندر در لبه + کش فایل ایستا + حلقه زنده) و بخش پایینی برای مدیر سیستم (ورود امن + تغییر لحظه‌ای مراحل).</p>
+      </div>
+      <div class="pane pane-svg active"><div class="diagram-frame"><svg viewBox="0 0 1120 460">
+        <defs>
+          <filter id="ds3" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.1"/></filter>
+          <marker id="sq1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0284c7"/></marker>
+          <marker id="sq2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/></marker>
+          <marker id="sq3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+          <marker id="sqr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#64748b"/></marker>
+        </defs>
+        <g filter="url(#ds3)">
+          <rect x="20" y="10" width="168" height="46" rx="10" fill="#0f172a"/><text x="104" y="30" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">مرورگر کاربر یا مدیر</text><text x="104" y="46" text-anchor="middle" class="smw">:ClientBrowser</text>
+          <rect x="226" y="10" width="176" height="46" rx="10" fill="#ea580c"/><text x="314" y="30" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">دارایی ایستا لبه</text><text x="314" y="46" text-anchor="middle" class="smw">:ASSETS (0ms CPU)</text>
+          <rect x="442" y="10" width="188" height="46" rx="10" fill="#0284c7"/><text x="536" y="30" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">روتر و کنترلرها</text><text x="536" y="46" text-anchor="middle" class="smw">:Router &amp; MVC Ctrl</text>
+          <rect x="668" y="10" width="196" height="46" rx="10" fill="#7c3aed"/><text x="766" y="30" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">امنیت و موتور متریک</text><text x="766" y="46" text-anchor="middle" class="smw">:session / stage.ts</text>
+          <rect x="902" y="10" width="196" height="46" rx="10" fill="#059669"/><text x="1000" y="30" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">دیتابیس لبه کلادفلر</text><text x="1000" y="46" text-anchor="middle" class="smw">:Cloudflare D1 (13T)</text>
+        </g>
+        <line x1="104" y1="56" x2="104" y2="448" stroke="#94a3b8" stroke-dasharray="5 5"/><line x1="314" y1="56" x2="314" y2="448" stroke="#94a3b8" stroke-dasharray="5 5"/><line x1="536" y1="56" x2="536" y2="448" stroke="#94a3b8" stroke-dasharray="5 5"/><line x1="766" y1="56" x2="766" y2="448" stroke="#94a3b8" stroke-dasharray="5 5"/><line x1="1000" y1="56" x2="1000" y2="448" stroke="#94a3b8" stroke-dasharray="5 5"/>
+        <rect x="16" y="66" width="1088" height="198" rx="12" fill="#f0f9ff" fill-opacity=".42" stroke="#0284c7" stroke-width="1.5"/>
+        <rect x="16" y="66" width="214" height="20" rx="6" fill="#0284c7"/><text x="123" y="80" text-anchor="middle" class="sw" style="font-size:10px">alt [Visitor Public Flow]</text>
+        <rect x="98" y="92" width="12" height="162" rx="3" fill="#cbd5e1"/><rect x="530" y="96" width="12" height="66" rx="3" fill="#bae6fd"/><rect x="994" y="112" width="12" height="32" rx="3" fill="#a7f3d0"/><rect x="308" y="174" width="12" height="26" rx="3" fill="#fed7aa"/>
+        <line x1="110" y1="102" x2="528" y2="102" stroke="#0284c7" stroke-width="2" marker-end="url(#sq1)"/><text x="319" y="95" text-anchor="middle" class="sm">1. GET https://silentgalaxy.ir/ (301 www -&gt; apex)</text>
+        <line x1="542" y1="124" x2="992" y2="124" stroke="#059669" stroke-width="1.8" marker-end="url(#sq3)"/><text x="767" y="117" text-anchor="middle" class="sm">2. Promise.all(recordVisit, profile, projects, resources, sections, stats)</text>
+        <line x1="528" y1="156" x2="112" y2="156" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#sqr)"/><text x="319" y="149" text-anchor="middle" class="sl" direction="rtl" unicode-bidi="embed">تحویل صفحه رندرشده همراه با محافظ جلوگیری از پرش تم و فونت</text>
+        <line x1="110" y1="184" x2="306" y2="184" stroke="#0284c7" stroke-width="1.8" marker-end="url(#sq1)"/><text x="208" y="177" text-anchor="middle" class="sm">4. GET /assets/* (M3, showcase.js, clock.js)</text>
+        <rect x="32" y="202" width="1054" height="54" rx="8" fill="#ecfdf5" fill-opacity=".6" stroke="#059669" stroke-dasharray="5 3"/><rect x="32" y="202" width="184" height="19" rx="5" fill="#059669"/><text x="124" y="215" text-anchor="middle" class="sw" style="font-size:9.5px">loop [Live Telemetry &amp; React]</text>
+        <line x1="110" y1="240" x2="528" y2="240" stroke="#059669" stroke-width="1.8" marker-end="url(#sq3)"/><line x1="542" y1="240" x2="992" y2="240" stroke="#059669" stroke-width="1.8" marker-end="url(#sq3)"/><text x="767" y="232" text-anchor="middle" class="sm">5. GET /api/live-stats + /api/market-rates + POST /api/react-project</text>
+
+        <rect x="16" y="272" width="1088" height="178" rx="12" fill="#faf5ff" fill-opacity=".48" stroke="#7c3aed" stroke-width="1.5"/>
+        <rect x="16" y="272" width="214" height="20" rx="6" fill="#7c3aed"/><text x="123" y="286" text-anchor="middle" class="sw" style="font-size:10px">else [Admin Cockpit Flow]</text>
+        <rect x="98" y="298" width="12" height="142" rx="3" fill="#cbd5e1"/><rect x="530" y="302" width="12" height="136" rx="3" fill="#bae6fd"/><rect x="760" y="312" width="12" height="116" rx="3" fill="#ddd6fe"/><rect x="994" y="340" width="12" height="88" rx="3" fill="#a7f3d0"/>
+        <line x1="110" y1="308" x2="528" y2="308" stroke="#7c3aed" stroke-width="2" marker-end="url(#sq2)"/><text x="319" y="301" text-anchor="middle" class="sm">6. POST /admin/login (username + password + sg_csrf)</text>
+        <line x1="542" y1="332" x2="758" y2="332" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#sq2)"/><text x="650" y="325" text-anchor="middle" class="sm">7. checkIpLock() + verifyPassword(PBKDF2)</text>
+        <line x1="772" y1="356" x2="992" y2="356" stroke="#059669" stroke-width="1.8" marker-end="url(#sq3)"/><text x="882" y="349" text-anchor="middle" class="sm">8. Insert session (sg_sid) &amp; admin_logins</text>
+        <line x1="110" y1="392" x2="528" y2="392" stroke="#7c3aed" stroke-width="2" marker-end="url(#sq2)"/><text x="319" y="385" text-anchor="middle" class="sm">9. POST /admin/api (toggle_stage / fetch_github / save_resource)</text>
+        <line x1="542" y1="416" x2="758" y2="416" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#sq2)"/><line x1="772" y1="416" x2="992" y2="416" stroke="#059669" stroke-width="1.8" marker-end="url(#sq3)"/><text x="882" y="409" text-anchor="middle" class="sm">10. verifyCsrf + computeMetrics -&gt; Update D1</text>
+        <line x1="528" y1="436" x2="112" y2="436" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#sqr)"/><text x="319" y="429" text-anchor="middle" class="sl" direction="rtl" unicode-bidi="embed">بازگشت پاسخ آنی و بروزرسانی رابط کاربری بدون بارگذاری مجدد</text>
+      </svg></div></div>
+      <div class="pane pane-puml"><div class="puml-card">
+        <div class="puml-bar"><span>03_uml_sequence_flow.puml</span><div class="puml-btns"><button type="button" class="pbtn" data-act="copy">📋 کپی کد</button><a class="pbtn run" target="_blank" data-puml-for="puml-3" href="https://editor.plantuml.com/">🚀 اجرا در editor.plantuml.com</a><button type="button" class="pbtn" data-act="live">🌐 پیش‌نمایش SVG</button></div></div>
+        <pre id="puml-3" class="puml-code">@startuml
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName DejaVu Sans
+title UML 2.5 Sequence - Visitor &amp; Admin Flow
+
+actor "کاربر / مدیر" as U
+participant "ASSETS\n(Edge)" as AS
+participant "Router &amp; Ctrl\n(src + MVC-L)" as RC
+participant "Security &amp; Stage\n(system/lib)" as SEC
+database "Cloudflare D1\n(13 Tables)" as D1
+
+alt بازدیدکننده عادی (Public Visitor)
+  U -&gt; RC : GET / (https://silentgalaxy.ir)
+  RC -&gt; D1 : Promise.all(visits, profile, projects, stats)
+  D1 --&gt; RC : Rows + Daily visitor_key
+  RC --&gt; U : SSR HTML + FOUCH Guard
+  U -&gt; AS : GET /assets/*.css|js (0ms Worker CPU)
+  AS --&gt; U : Cached Static Bundle
+  loop پایش زنده و تعامل
+    U -&gt; RC : GET /api/live-stats &amp; /api/market-rates
+    U -&gt; RC : POST /api/react-project
+    RC -&gt; D1 : Update live_presence / reactions
+  end
+else مدیر سیستم (Admin Cockpit)
+  U -&gt; RC : POST /admin/login (csrf_token)
+  RC -&gt; SEC : checkIpLock() + verifyPassword(PBKDF2)
+  SEC -&gt; D1 : Insert session (sg_sid) &amp; admin_logins
+  U -&gt; RC : POST /admin/api (toggle_stage / fetch_github)
+  RC -&gt; SEC : verifySessionCsrf() + computeProjectMetrics()
+  SEC -&gt; D1 : Update stage &amp; project progress/status
+  RC --&gt; U : JSON { ok: true, metrics }
+end
+@enduml</pre>
+        <div class="puml-live"></div>
+      </div></div>
+      <div class="pdf-nav">
+        <div class="nav-grp"><a href="#sec-2" class="nbtn">→ قبلی (فاز ۲)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#puml-a2" class="nbtn code apx-sheet">🧩 کد PlantUML</a><a class="nbtn puml" target="_blank" data-puml-for="puml-3" href="https://editor.plantuml.com/">🚀 تست آنلاین</a></div>
+        <span class="pg-ind">صفحه ۵ از <span class="pg-tot">۱۳</span> · فاز ۳ الف (Sequence)</span>
+        <div class="nav-grp"><a href="#sec-4" class="nbtn">بعدی (فاز ۳ ب: OSI و امنیت) ←</a></div>
+      </div>
+    </section>
+
+    <section id="sec-4" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top">
+          <div class="badges"><span class="std-badge">ISO/IEC 7498 OSI + OWASP Defense-in-Depth</span><span class="phase-badge">فاز ۳ (ب): مدل‌سازی جریان شبکه ۷ لایه OSI و امنیت</span></div>
+          <div class="view-tabs"><button type="button" class="vtab active" data-pane="pane-svg">✨ نمای گرافیکی</button><button type="button" class="vtab" data-pane="pane-puml">🧩 کد PlantUML</button></div>
+        </div>
+        <h2>فاز ۳ (ب) — جریان اجرا در اینترنت (۷ لایه OSI) و معماری امنیت دفاع در عمق</h2>
+        <p class="sheet-desc">سفر درخواست روی ۷ لایه استاندارد OSI (بر پایه تنظیمات واقعی شبکه در cf.json) تا عبور از ۴ سد مستقل دفاع در عمق امنیتی پیش از دستیابی به داده‌های دیتابیس D1.</p>
+      </div>
+      <div class="pane pane-svg active"><div class="diagram-frame"><svg viewBox="0 0 1120 460">
+        <defs>
+          <filter id="ds4" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.09"/></filter>
+          <linearGradient id="gOsi" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient>
+          <linearGradient id="gSec" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9f1239"/><stop offset="100%" stop-color="#be123c"/></linearGradient>
+          <marker id="oa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0284c7"/></marker>
+          <marker id="ob" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+        </defs>
+        <rect x="14" y="10" width="514" height="30" rx="9" fill="url(#gOsi)"/><text x="271" y="29" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">نگاشت اجرای درخواست در اینترنت بر مدل هفت‌لایه شبکه</text>
+        <g filter="url(#ds4)">
+          <rect x="14" y="46" width="514" height="52" rx="10" fill="#eff6ff" stroke="#0284c7" stroke-width="1.5"/><rect x="20" y="52" width="116" height="40" rx="8" fill="#0284c7"/><text x="78" y="70" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">لایه ۷ · کاربرد</text><text x="78" y="85" text-anchor="middle" class="smw">Application</text><text x="332" y="67" text-anchor="middle" class="sm">DNS · HTTP/2-3 · SSR HTML · REST JSON</text><text x="332" y="86" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">سرو صفحات وب، API مدیر و ارتباط با گیت‌هاب و بازار</text>
+          <rect x="14" y="103" width="514" height="52" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/><rect x="20" y="109" width="116" height="40" rx="8" fill="#7c3aed"/><text x="78" y="127" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">لایه ۶ · نمایش</text><text x="78" y="142" text-anchor="middle" class="smw">Presentation</text><text x="332" y="124" text-anchor="middle" class="sm">TLS 1.3 (AES-256-GCM) · UTF-8 · Brotli</text><text x="332" y="143" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">رمزنگاری لبه، فشرده‌سازی پاسخ و کدگذاری فونت و تصویر</text>
+          <rect x="14" y="160" width="514" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/><rect x="20" y="166" width="116" height="40" rx="8" fill="#059669"/><text x="78" y="184" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">لایه ۵ · نشست</text><text x="78" y="199" text-anchor="middle" class="smw">Session</text><text x="332" y="181" text-anchor="middle" class="sm">TLS Resumption · sg_sid · sg_csrf · live_presence</text><text x="332" y="200" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">حفظ نشست هفت‌روزه مدیر و پایش حضور زنده کاربران</text>
+          <rect x="14" y="217" width="514" height="52" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/><rect x="20" y="223" width="116" height="40" rx="8" fill="#d97706"/><text x="78" y="241" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">لایه ۴ · انتقال</text><text x="78" y="256" text-anchor="middle" class="smw">Transport</text><text x="332" y="238" text-anchor="middle" class="sm">TCP (443) · QUIC (HTTP/3) · 5s AbortController</text><text x="332" y="257" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">ارسال هم‌زمان فایل‌ها و کنترل وقفه پنج‌ثانیه‌ای</text>
+          <rect x="14" y="274" width="514" height="52" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/><rect x="20" y="280" width="116" height="40" rx="8" fill="#ea580c"/><text x="78" y="298" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">لایه ۳ · شبکه</text><text x="78" y="313" text-anchor="middle" class="smw">Network</text><text x="332" y="295" text-anchor="middle" class="sm">IPv4/IPv6 · BGP Anycast · CF-IPCountry</text><text x="332" y="314" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">هدایت هوشمند بسته به نزدیک‌ترین مرکز داده کلادفلر</text>
+          <rect x="14" y="331" width="514" height="52" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/><rect x="20" y="337" width="116" height="40" rx="8" fill="#475569"/><text x="78" y="355" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">لایه ۲ · پیوند داده</text><text x="78" y="370" text-anchor="middle" class="smw">Data Link</text><text x="332" y="352" text-anchor="middle" class="sm">Ethernet (802.3) · Wi-Fi (802.11) · MPLS</text><text x="332" y="371" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">قاب‌بندی آدرس سخت‌افزاری و کنترل خطای مسیر مخابراتی</text>
+          <rect x="14" y="388" width="514" height="52" rx="10" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/><rect x="20" y="394" width="116" height="40" rx="8" fill="#0f172a"/><text x="78" y="412" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">لایه ۱ · فیزیکی</text><text x="78" y="427" text-anchor="middle" class="smw">Physical</text><text x="332" y="409" text-anchor="middle" class="sm">Fiber-Optic Light · 4G/5G RF Signals</text><text x="332" y="428" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">انتقال جریان بیت‌ها روی فیبر نوری و امواج رادیویی</text>
+        </g>
+
+        <line x1="552" y1="414" x2="552" y2="80" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#oa)"/>
+        <rect x="536" y="232" width="32" height="22" rx="6" fill="#e0f2fe" stroke="#0284c7"/><text x="552" y="246" text-anchor="middle" class="sm">L1→7</text>
+        <path d="M528,72 L574,72" fill="none" stroke="#0284c7" stroke-width="2.4" marker-end="url(#oa)"/>
+
+        <rect x="578" y="10" width="528" height="30" rx="9" fill="url(#gSec)"/><text x="842" y="29" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">جریان چهار سد امنیتی دفاع در عمق تا هسته دیتابیس</text>
+        <g filter="url(#ds4)">
+          <rect x="578" y="46" width="528" height="90" rx="11" fill="#eff6ff" stroke="#0284c7" stroke-width="1.5"/>
+          <rect x="586" y="55" width="130" height="72" rx="8" fill="#0284c7"/><text x="651" y="81" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">سد ۱: لبه و هدر</text><text x="651" y="100" text-anchor="middle" class="smw">Edge Headers</text><text x="651" y="117" text-anchor="middle" class="smw">TLS 1.3 + HTTPS</text>
+          <text x="909" y="72" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">اعمال هدرهای ضد قاب‌بندی، ضد استشمام فایل و بدون کش</text><text x="909" y="93" text-anchor="middle" class="sm">X-Frame-Options: DENY · nosniff · Referrer-Policy · no-store</text>
+          <rect x="768" y="104" width="282" height="22" rx="6" fill="#ffe4e6"/><text x="909" y="119" text-anchor="middle" class="sm" fill="#be123c">Mitigates: Clickjacking · MIME Sniff · Bot Flood</text>
+
+          <rect x="578" y="146" width="528" height="92" rx="11" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
+          <rect x="586" y="155" width="130" height="74" rx="8" fill="#7c3aed"/><text x="651" y="181" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">سد ۲: هویت و قفل</text><text x="651" y="200" text-anchor="middle" class="smw">PBKDF2 + Lock</text><text x="651" y="217" text-anchor="middle" class="smw">5 fails -&gt; 429</text>
+          <text x="909" y="172" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">قفل شصت‌ثانیه‌ای آی‌پی هش‌شده و رمزنگاری ده‌هزاردوری</text><text x="909" y="193" text-anchor="middle" class="sm">PBKDF2-SHA256 (10k) · timingSafeEqualStr · admin_logins</text>
+          <rect x="768" y="205" width="282" height="22" rx="6" fill="#ffe4e6"/><text x="909" y="220" text-anchor="middle" class="sm" fill="#be123c">Mitigates: Brute-Force · Rainbow Table · Timing</text>
+
+          <rect x="578" y="248" width="528" height="92" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <rect x="586" y="257" width="130" height="74" rx="8" fill="#d97706"/><text x="651" y="283" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">سد ۳: نشست و توکن</text><text x="651" y="302" text-anchor="middle" class="smw">sg_sid + CSRF</text><text x="651" y="319" text-anchor="middle" class="smw">Invalid -&gt; 403</text>
+          <text x="909" y="274" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">کوکی نشست غیرقابل‌دسترس با جاوااسکریپت و توکن دوگانه</text><text x="909" y="295" text-anchor="middle" class="sm">sg_sid (HttpOnly; SameSite=Lax; Secure) · sg_csrf · csrf_token</text>
+          <rect x="768" y="307" width="282" height="22" rx="6" fill="#ffe4e6"/><text x="909" y="322" text-anchor="middle" class="sm" fill="#be123c">Mitigates: Session Hijacking · CSRF Attack</text>
+
+          <rect x="578" y="350" width="528" height="94" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+          <rect x="586" y="359" width="130" height="76" rx="8" fill="#059669"/><text x="651" y="385" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">سد ۴: داده و دیتابیس</text><text x="651" y="404" text-anchor="middle" class="smw">XSS + MagicBytes</text><text x="651" y="421" text-anchor="middle" class="smw">Safe D1 Commit</text>
+          <text x="909" y="376" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">پاکسازی خروجی، بازرسی باینری تصویر و کوئری‌های پارامتریک</text><text x="909" y="397" text-anchor="middle" class="sm">e() · sanitizeHttpUrl · detectImageMime · prepare().bind()</text>
+          <rect x="768" y="410" width="282" height="22" rx="6" fill="#d1fae5"/><text x="909" y="425" text-anchor="middle" class="sm" fill="#047857">Protected: Zero XSS · Valid Images · Zero SQLi</text>
+        </g>
+        <line x1="651" y1="136" x2="651" y2="144" stroke="#059669" stroke-width="2" marker-end="url(#ob)"/>
+        <line x1="651" y1="238" x2="651" y2="246" stroke="#059669" stroke-width="2" marker-end="url(#ob)"/>
+        <line x1="651" y1="340" x2="651" y2="348" stroke="#059669" stroke-width="2" marker-end="url(#ob)"/>
+      </svg></div></div>
+      <div class="pane pane-puml"><div class="puml-card">
+        <div class="puml-bar"><span>04_osi_and_security_flow.puml</span><div class="puml-btns"><button type="button" class="pbtn" data-act="copy">📋 کپی کد</button><a class="pbtn run" target="_blank" data-puml-for="puml-4" href="https://editor.plantuml.com/">🚀 اجرا در editor.plantuml.com</a><button type="button" class="pbtn" data-act="live">🌐 پیش‌نمایش SVG</button></div></div>
+        <pre id="puml-4" class="puml-code">@startuml
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam defaultFontName DejaVu Sans
+title Security Defense-in-Depth &amp; 7-Layer OSI Flow
+
+start
+partition "لایه ۱ تا ۶ OSI (شبکه تا رمزنگاری لبه)" {
+  :L1-L3: فیبر/امواج -&gt; فریم MAC -&gt; مسیریابی BGP Anycast IP;
+  :L4-L6: TCP/QUIC (443) + TLS 1.3 (AES-256-GCM) + Brotli;
+}
+partition "لایه ۷ کاربرد و سد ۱: هدرهای امنیتی" {
+  :HTTP/2-3 Request + X-Frame DENY + nosniff + no-store;
+}
+partition "سد ۲ و ۳: قفل IP، PBKDF2 و CSRF" {
+  if (خطاهای IP &gt;= 5 در login_attempts؟) then (بله)
+    #FFE4E6:مسدودسازی ۶۰ ثانیه (HTTP 429);
+    stop
+  endif
+  if (کوکی HttpOnly sg_sid و CSRF معتبر است؟) then (خیر)
+    #FFE4E6:رد درخواست (HTTP 403) + Audit Log;
+    stop
+  endif
+}
+partition "سد ۴: پاکسازی ورودی و دیتابیس D1" {
+  :e() XSS Escape + sanitizeHttpUrl() + detectImageMime(Magic Bytes);
+  :db.prepare(?).bind() + هش روزانه بازدیدکننده sha256(ip|ua|day);
+}
+#D1FAE5:اجرای امن و بازگشت پاسخ HTML/JSON;
+stop
+@enduml</pre>
+        <div class="puml-live"></div>
+      </div></div>
+      <div class="pdf-nav">
+        <div class="nav-grp"><a href="#sec-3" class="nbtn">→ قبلی (Sequence)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#puml-a2" class="nbtn code apx-sheet">🧩 کد PlantUML</a><a class="nbtn puml" target="_blank" data-puml-for="puml-4" href="https://editor.plantuml.com/">🚀 تست آنلاین</a></div>
+        <span class="pg-ind">صفحه ۶ از ۱۶</span>
+        <div class="nav-grp"><a href="#sec-8" class="nbtn">بعدی (فاز ۳ ج: Activity) ←</a></div>
+      </div>
+    </section>
+    <section id="sec-8" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top">
+          <div class="badges"><span class="std-badge">UML 2.5 · Activity Diagram (Swimlanes)</span><span class="phase-badge">فاز ۳ (ج): نمودار فعالیت با خطوط شنا و پردازش موازی</span></div>
+          <div class="view-tabs"><button type="button" class="vtab active" data-pane="pane-svg">✨ نمای گرافیکی</button><button type="button" class="vtab" data-pane="pane-puml">🧩 کد PlantUML</button></div>
+        </div>
+        <h2>فاز ۳ (ج) — نمودار فعالیت با خطوط شنا (Activity Swimlanes): چرخه تولید تا رندر موازی</h2>
+        <p class="sheet-desc">نمایش گام‌به‌گام جریان کار میان ۴ نقش (مدیر، سرویس‌های بیرونی، Worker/D1 و بازدیدکننده) شامل گره تصمیم‌گیری، محاسبه خودکار پیشرفت و شاخه‌های موازی (Fork/Join) در زمان بارگذاری صفحه.</p>
+      </div>
+      <div class="pane pane-svg active"><div class="diagram-frame"><svg viewBox="0 0 1120 460">
+        <defs>
+          <filter id="ds8" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.09"/></filter>
+          <marker id="ac1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0891b2"/></marker>
+          <marker id="ac2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/></marker>
+        </defs>
+        <rect x="14" y="12" width="1092" height="102" rx="11" fill="#faf5ff" fill-opacity=".55" stroke="#c4b5fd"/><rect x="14" y="12" width="132" height="102" rx="11" fill="#7c3aed"/><text x="80" y="58" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">مدیر سیستم</text><text x="80" y="76" text-anchor="middle" class="smw">Admin</text>
+        <rect x="14" y="122" width="1092" height="102" rx="11" fill="#f8fafc" stroke="#cbd5e1"/><rect x="14" y="122" width="132" height="102" rx="11" fill="#475569"/><text x="80" y="168" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">سرویس بیرونی</text><text x="80" y="186" text-anchor="middle" class="smw">GitHub / Market</text>
+        <rect x="14" y="232" width="1092" height="104" rx="11" fill="#ecfeff" fill-opacity=".65" stroke="#67e8f9"/><rect x="14" y="232" width="132" height="104" rx="11" fill="#0891b2"/><text x="80" y="278" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">هسته کلادفلر</text><text x="80" y="296" text-anchor="middle" class="smw">Worker &amp; D1</text>
+        <rect x="14" y="344" width="1092" height="102" rx="11" fill="#ecfdf5" fill-opacity=".55" stroke="#a7f3d0"/><rect x="14" y="344" width="132" height="102" rx="11" fill="#059669"/><text x="80" y="390" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">بازدیدکننده</text><text x="80" y="408" text-anchor="middle" class="smw">Public Visitor</text>
+
+        <circle cx="174" cy="63" r="10" fill="#0f172a"/><line x1="184" y1="63" x2="206" y2="63" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#ac2)"/>
+        <g filter="url(#ds8)">
+          <rect x="208" y="37" width="150" height="52" rx="14" fill="#fff" stroke="#7c3aed" stroke-width="1.6"/><text x="283" y="59" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">ثبت یا ویرایش پروژه</text><text x="283" y="77" text-anchor="middle" class="sm">/admin/dashboard</text>
+          <polygon points="410,36 446,63 410,90 374,63" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/><text x="410" y="67" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">گیت‌هاب؟</text>
+          <rect x="330" y="147" width="184" height="52" rx="14" fill="#fff" stroke="#475569" stroke-width="1.6"/><text x="422" y="169" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">واکشی ستاره، فورک و زبان</text><text x="422" y="187" text-anchor="middle" class="sm">fetchGitHubRepoData()</text>
+          <rect x="480" y="258" width="168" height="54" rx="14" fill="#fff" stroke="#0891b2" stroke-width="1.6"/><text x="564" y="280" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">اعتبارسنجی و ذخیره</text><text x="564" y="298" text-anchor="middle" class="sm">CSRF + Magic Bytes</text>
+          <rect x="614" y="37" width="176" height="52" rx="14" fill="#fff" stroke="#7c3aed" stroke-width="1.6"/><text x="702" y="59" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">افزودن یا تیک مراحل</text><text x="702" y="77" text-anchor="middle" class="sm">POST /admin/api</text>
+          <rect x="668" y="258" width="172" height="54" rx="14" fill="#fff" stroke="#0891b2" stroke-width="1.6"/><text x="754" y="280" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">محاسبه درصد و وضعیت</text><text x="754" y="298" text-anchor="middle" class="sm">computeProjectMetrics()</text>
+          <rect x="640" y="369" width="174" height="52" rx="14" fill="#fff" stroke="#059669" stroke-width="1.6"/><text x="727" y="391" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">باز کردن صفحه اصلی</text><text x="727" y="409" text-anchor="middle" class="sm">GET https://silentgalaxy.ir/</text>
+          <rect x="854" y="246" width="8" height="78" rx="3" fill="#0f172a"/>
+          <rect x="886" y="240" width="166" height="40" rx="11" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="969" y="264" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">ثبت بازدید و خواندن D1</text>
+          <rect x="886" y="288" width="166" height="40" rx="11" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><text x="969" y="312" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">واکشی بازار و رندر SSR</text>
+          <rect x="886" y="147" width="186" height="52" rx="14" fill="#fff" stroke="#475569" stroke-width="1.6"/><text x="979" y="169" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">تجمیع تاب‌آور نرخ بازار</text><text x="979" y="187" text-anchor="middle" class="sm">Promise.allSettled + Cache</text>
+          <rect x="868" y="369" width="174" height="52" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1.6"/><text x="955" y="391" text-anchor="middle" class="st" fill="#047857" direction="rtl" unicode-bidi="embed">فیلتر، تغییر تم و واکنش</text><text x="955" y="409" text-anchor="middle" class="sm">M3 UI + /api/react-project</text>
+        </g>
+        <line x1="358" y1="63" x2="372" y2="63" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#ac2)"/>
+        <line x1="410" y1="90" x2="410" y2="145" stroke="#0891b2" stroke-width="1.8" marker-end="url(#ac1)"/><text x="424" y="110" class="ss" direction="rtl" unicode-bidi="embed">بله</text>
+        <path d="M446,63 L564,63 L564,256" fill="none" stroke="#0891b2" stroke-width="1.7" marker-end="url(#ac1)"/><text x="505" y="56" class="ss" direction="rtl" unicode-bidi="embed">خیر (دستی)</text>
+        <path d="M422,199 L422,285 L478,285" fill="none" stroke="#0891b2" stroke-width="1.7" marker-end="url(#ac1)"/>
+        <path d="M594,258 L594,63 L612,63" fill="none" stroke="#7c3aed" stroke-width="1.7" marker-end="url(#ac2)"/>
+        <line x1="754" y1="89" x2="754" y2="256" stroke="#0891b2" stroke-width="1.8" marker-end="url(#ac1)"/>
+        <line x1="754" y1="312" x2="754" y2="367" stroke="#0891b2" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ac1)"/>
+        <path d="M814,395 L834,395 L834,285 L852,285" fill="none" stroke="#0891b2" stroke-width="1.8" marker-end="url(#ac1)"/>
+        <line x1="862" y1="262" x2="884" y2="262" stroke="#0891b2" stroke-width="1.6" marker-end="url(#ac1)"/><line x1="862" y1="306" x2="884" y2="306" stroke="#0891b2" stroke-width="1.6" marker-end="url(#ac1)"/>
+        <line x1="979" y1="240" x2="979" y2="201" stroke="#0891b2" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ac1)"/>
+        <path d="M1052,262 L1076,262 L1076,306 L1054,306" fill="none" stroke="#0891b2" stroke-width="1.6"/>
+        <path d="M1076,284 L1076,352 L955,352 L955,367" fill="none" stroke="#0891b2" stroke-width="1.8" marker-end="url(#ac1)"/>
+        <line x1="1042" y1="395" x2="1064" y2="395" stroke="#059669" stroke-width="1.8"/><circle cx="1078" cy="395" r="12" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="1078" cy="395" r="7" fill="#0f172a"/>
+      </svg></div></div>
+      <div class="pane pane-puml"><div class="puml-card">
+        <div class="puml-bar"><span>08_uml_activity_swimlanes.puml</span><div class="puml-btns"><button type="button" class="pbtn" data-act="copy">📋 کپی کد</button><a class="pbtn run" target="_blank" data-puml-for="puml-8" href="https://editor.plantuml.com/">🚀 اجرا در editor.plantuml.com</a><button type="button" class="pbtn" data-act="live">🌐 پیش‌نمایش SVG</button></div></div>
+        <pre id="puml-8" class="puml-code">@startuml
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam defaultFontName DejaVu Sans
+title UML 2.5 Activity (Swimlanes) - Lifecycle &amp; Parallel SSR
+
+|مدیر سیستم|
+start
+:ثبت یا ویرایش پروژه در داشبورد;
+if (واکشی خودکار از گیت‌هاب؟) then (بله)
+  |GitHub API|
+  :دریافت نام، توضیح، ستاره و فورک;
+else (خیر)
+  |مدیر سیستم|
+  :ورود دستی مشخصات و آپلود تصویر;
+endif
+|Cloudflare Worker &amp; D1|
+:بررسی CSRF و Magic Bytes تصویر;
+:ذخیره پروژه و ثبت مراحل (project_stages);
+:محاسبه خودکار درصد و وضعیت (computeProjectMetrics);
+|بازدیدکننده|
+:ارسال درخواست GET /;
+|Cloudflare Worker &amp; D1|
+fork
+  :ثبت بازدید یکتا (site_visits);
+fork again
+  :خواندن هم‌زمان پروفایل، پروژه‌ها و منابع;
+fork again
+  :تجمیع نرخ بازار (Promise.allSettled + Cache);
+end fork
+:تولید HTML در لبه + محافظ FOUCH;
+|بازدیدکننده|
+:فیلتر آنی، تغییر تم و ثبت واکنش ایموجی;
+stop
+@enduml</pre>
+        <div class="puml-live"></div>
+      </div></div>
+      <div class="pdf-nav">
+        <div class="nav-grp"><a href="#sec-4" class="nbtn">→ قبلی (OSI و امنیت)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#puml-a4" class="nbtn code apx-sheet">🧩 کد PlantUML</a><a class="nbtn puml" target="_blank" data-puml-for="puml-8" href="https://editor.plantuml.com/">🚀 تست آنلاین</a></div>
+        <span class="pg-ind">صفحه ۷ از ۱۶</span>
+        <div class="nav-grp"><a href="#sec-5" class="nbtn">بعدی (فاز ۴: کلاس‌ها) ←</a></div>
+      </div>
+    </section>
+    <section id="sec-5" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top">
+          <div class="badges"><span class="std-badge">UML 2.5 · Class &amp; MVC-L Dependency</span><span class="phase-badge">فاز ۴: طراحی کلاس‌ها و ارتباط فایل‌ها در MVC-L</span></div>
+          <div class="view-tabs"><button type="button" class="vtab active" data-pane="pane-svg">✨ نمای گرافیکی</button><button type="button" class="vtab" data-pane="pane-puml">🧩 کد PlantUML</button></div>
+        </div>
+        <h2>فاز ۴ — نمودار کلاس‌ها و ارتباط فایل‌ها در معماری OpenCart MVC-L</h2>
+        <p class="sheet-desc">تفکیک دقیق مسئولیت‌ها بین پوشه‌های متقارن catalog/ (سمت کاربر)، admin/ (سمت مدیر) و هسته مشترک system/ با روابط استاندارد ترکیب (*--)، وابستگی (..&gt;) و انجمن (--&gt;).</p>
+      </div>
+      <div class="pane pane-svg active"><div class="diagram-frame"><svg viewBox="0 0 1120 460">
+        <defs>
+          <filter id="ds5" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.09"/></filter>
+          <marker id="ua" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0284c7"/></marker>
+          <marker id="ud" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#64748b" stroke-width="1.6"/></marker>
+        </defs>
+        <g filter="url(#ds5)">
+          <rect x="16" y="10" width="468" height="66" rx="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/><rect x="16" y="10" width="468" height="23" rx="9" fill="#0f172a"/><text x="250" y="25" text-anchor="middle" class="sw">WorkerEntry (src/index.ts)</text><text x="250" y="48" text-anchor="middle" class="sm">+ fetch(req: Request, env: Env) : Promise&lt;Response&gt;</text><text x="250" y="66" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">ریدایرکت ۳۰۱ دامنه، بررسی نشست و سرویس‌های عمومی</text>
+          <rect x="556" y="10" width="548" height="66" rx="9" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/><rect x="556" y="10" width="548" height="23" rx="9" fill="#1e293b"/><text x="830" y="25" text-anchor="middle" class="sw">Router (system/engine/router.ts)</text><text x="830" y="48" text-anchor="middle" class="sm">- routes: Route[] | + get(p, h) + post(p, h) + match(method, path)</text><text x="830" y="66" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">تطبیق مسیرها، استخراج پارامترها و ساخت زمینه اجرا</text>
+        </g>
+        <polygon points="484,43 494,37 504,43 494,49" fill="#0f172a"/><line x1="504" y1="43" x2="554" y2="43" stroke="#0f172a" stroke-width="1.8" marker-end="url(#ua)"/>
+
+        <rect x="16" y="88" width="338" height="284" rx="12" fill="#ecfdf5" fill-opacity=".5" stroke="#059669" stroke-width="1.5"/><text x="185" y="107" text-anchor="middle" class="st" fill="#047857" direction="rtl" unicode-bidi="embed">بسته بخش عمومی (catalog/)</text>
+        <g filter="url(#ds5)">
+          <rect x="28" y="116" width="314" height="66" rx="8" fill="#fff" stroke="#059669"/><rect x="28" y="116" width="314" height="21" rx="8" fill="#059669"/><text x="185" y="131" text-anchor="middle" class="sw">HomeController (controller/home.ts)</text><text x="185" y="154" text-anchor="middle" class="sm">+ homeIndex(ctx) : Response</text><text x="185" y="171" text-anchor="middle" class="sm">+ homeMedia(ctx) : Response</text>
+          <rect x="28" y="192" width="314" height="82" rx="8" fill="#fff" stroke="#059669"/><rect x="28" y="192" width="314" height="21" rx="8" fill="#047857"/><text x="185" y="207" text-anchor="middle" class="sw">PortfolioModel (model/portfolio.ts)</text><text x="185" y="229" text-anchor="middle" class="sm">+ getResumeProfile(db) + getVisibleSections(db)</text><text x="185" y="246" text-anchor="middle" class="sm">+ getProjectsWithStages(db)</text><text x="185" y="263" text-anchor="middle" class="sm">+ getMediaById(db, id) : Bytes</text>
+          <rect x="28" y="284" width="314" height="78" rx="8" fill="#fff" stroke="#059669"/><rect x="28" y="284" width="314" height="21" rx="8" fill="#065f46"/><text x="185" y="299" text-anchor="middle" class="sw">HomeViews &amp; Lang (view/* + fa.ts)</text><text x="185" y="321" text-anchor="middle" class="sm">+ renderHomePage() + renderLiveStatsBar()</text><text x="185" y="338" text-anchor="middle" class="sm">+ renderMarketSection() + catalogLang</text><text x="185" y="354" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">تولید خروجی صفحه اصلی، مودال‌ها و دیکشنری فارسی</text>
+        </g>
+
+        <rect x="372" y="88" width="376" height="284" rx="12" fill="#eff6ff" fill-opacity=".6" stroke="#0284c7" stroke-width="1.5"/><text x="560" y="107" text-anchor="middle" class="st" fill="#0369a1" direction="rtl" unicode-bidi="embed">بسته هسته مشترک (system/)</text>
+        <g filter="url(#ds5)">
+          <rect x="384" y="116" width="352" height="74" rx="8" fill="#fff" stroke="#0284c7"/><rect x="384" y="116" width="352" height="21" rx="8" fill="#0284c7"/><text x="560" y="131" text-anchor="middle" class="sw">HtmlLib &amp; Types (html.ts + types.ts)</text><text x="560" y="153" text-anchor="middle" class="sm">+ e() + nl2br() + sanitizeHttpUrl() + parseLines()</text><text x="560" y="170" text-anchor="middle" class="sm">+ calcProjectMetrics() | Env, ProjectView, SectionItem</text>
+          <rect x="384" y="198" width="352" height="78" rx="8" fill="#fff" stroke="#0284c7"/><rect x="384" y="198" width="352" height="21" rx="8" fill="#0369a1"/><text x="560" y="213" text-anchor="middle" class="sw">SecurityCore (crypto.ts + session.ts)</text><text x="560" y="235" text-anchor="middle" class="sm">+ hashPassword() + verifyPassword() + detectImageMime()</text><text x="560" y="252" text-anchor="middle" class="sm">+ getSession() + createSession() + verifySessionCsrf()</text><text x="560" y="268" text-anchor="middle" class="sm">+ getLoginLockRemaining() + recordLoginFailure()</text>
+          <rect x="384" y="284" width="352" height="78" rx="8" fill="#fff" stroke="#0284c7"/><rect x="384" y="284" width="352" height="21" rx="8" fill="#1d4ed8"/><text x="560" y="299" text-anchor="middle" class="sw">LayoutUI &amp; MarketEngine (layout + market-*)</text><text x="560" y="321" text-anchor="middle" class="sm">+ renderLayout() + renderFontPicker() + M3 Settings</text><text x="560" y="338" text-anchor="middle" class="sm">+ getMarketRates(db) + getMarketHistory(db)</text><text x="560" y="354" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">پوسته مشترک، بیست فونت و موتور نرخ‌های بازار</text>
+        </g>
+
+        <rect x="766" y="88" width="338" height="284" rx="12" fill="#faf5ff" fill-opacity=".6" stroke="#7c3aed" stroke-width="1.5"/><text x="935" y="107" text-anchor="middle" class="st" fill="#5b21b6" direction="rtl" unicode-bidi="embed">بسته پنل مدیریت (admin/)</text>
+        <g filter="url(#ds5)">
+          <rect x="778" y="116" width="314" height="66" rx="8" fill="#fff" stroke="#7c3aed"/><rect x="778" y="116" width="314" height="21" rx="8" fill="#7c3aed"/><text x="935" y="131" text-anchor="middle" class="sw">AdminControllers (auth / dashboard / api)</text><text x="935" y="154" text-anchor="middle" class="sm">+ setupPost() + loginPost() + dashboardPost()</text><text x="935" y="171" text-anchor="middle" class="sm">+ apiPost(ctx) : JSON (stage/resource/sec)</text>
+          <rect x="778" y="192" width="314" height="82" rx="8" fill="#fff" stroke="#7c3aed"/><rect x="778" y="192" width="314" height="21" rx="8" fill="#6d28d9"/><text x="935" y="207" text-anchor="middle" class="sw">AdminModels (7 Domain Models)</text><text x="935" y="229" text-anchor="middle" class="sm">+ saveProject() + fetchGitHubRepoData() + stage.ts</text><text x="935" y="246" text-anchor="middle" class="sm">+ saveSection() + saveResource() + updateProfile()</text><text x="935" y="263" text-anchor="middle" class="sm">+ recordVisit() + getAnalyticsStats() + auth.ts</text>
+          <rect x="778" y="284" width="314" height="78" rx="8" fill="#fff" stroke="#7c3aed"/><rect x="778" y="284" width="314" height="21" rx="8" fill="#5b21b6"/><text x="935" y="299" text-anchor="middle" class="sw">AdminViews &amp; Lang (view/* + fa.ts)</text><text x="935" y="321" text-anchor="middle" class="sm">+ renderLoginPage() + renderSetupPage()</text><text x="935" y="338" text-anchor="middle" class="sm">+ renderDashboardPage() + renderResourcesTab()</text><text x="935" y="354" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">داشبورد شش‌تب، لینک‌ساز و دیکشنری مدیر</text>
+        </g>
+
+        <g filter="url(#ds5)">
+          <rect x="16" y="384" width="522" height="68" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/><text x="277" y="405" text-anchor="middle" class="st" fill="#9a3412">&lt;&lt;artifact&gt;&gt; StaticAssets (public/assets/)</text><text x="277" y="425" text-anchor="middle" class="sm">7 CSS (style, market, live-stats, motion, fonts, display-settings, admin-resources)</text><text x="277" y="441" text-anchor="middle" class="sm">11 JS (app, showcase, live-stats, clock, market-rates/charts, pointer-effects, ...)</text>
+          <rect x="582" y="384" width="522" height="68" rx="10" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/><text x="843" y="405" text-anchor="middle" class="st">&lt;&lt;interface&gt;&gt; D1Database (env.DB) &amp; migrations/0001..0008.sql</text><text x="843" y="425" text-anchor="middle" class="sm">+ prepare(sql).bind(...).first/all/run() + batch(stmts)</text><text x="843" y="441" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">سیزده جدول رابطه‌ای همراه با اسکریپت پشتیبان‌گیری</text>
+        </g>
+        <path d="M680,76 C540,92 280,92 190,114" fill="none" stroke="#059669" stroke-width="1.7" marker-end="url(#ua)"/>
+        <path d="M880,76 C910,92 930,98 935,114" fill="none" stroke="#7c3aed" stroke-width="1.7" marker-end="url(#ua)"/>
+        <line x1="342" y1="156" x2="382" y2="156" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ud)"/>
+        <line x1="778" y1="156" x2="738" y2="156" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ud)"/>
+        <line x1="185" y1="362" x2="185" y2="382" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ud)"/>
+        <line x1="560" y1="362" x2="720" y2="382" stroke="#0284c7" stroke-width="1.6" marker-end="url(#ua)"/>
+        <line x1="935" y1="362" x2="935" y2="382" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#ua)"/>
+      </svg></div></div>
+      <div class="pane pane-puml"><div class="puml-card">
+        <div class="puml-bar"><span>05_uml_class_mvcl.puml</span><div class="puml-btns"><button type="button" class="pbtn" data-act="copy">📋 کپی کد</button><a class="pbtn run" target="_blank" data-puml-for="puml-5" href="https://editor.plantuml.com/">🚀 اجرا در editor.plantuml.com</a><button type="button" class="pbtn" data-act="live">🌐 پیش‌نمایش SVG</button></div></div>
+        <pre id="puml-5" class="puml-code">@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle folder
+skinparam defaultFontName DejaVu Sans
+title UML Class &amp; MVC-L Dependency Graph - SilentGalaxy
+
+package "Entry &amp; Engine" {
+  class "WorkerEntry (src/index.ts)" as Entry {
+    +fetch(req: Request, env: Env) : Response
+  }
+  class "Router (system/engine/router.ts)" as Router {
+    -routes : Route[]
+    +get(pattern, handler) : Router
+    +post(pattern, handler) : Router
+    +match(method, path) : Match
+  }
+  Entry *-- Router : dispatches
+}
+
+package "catalog/ (بخش عمومی)" #ECFDF5 {
+  class "HomeController (home.ts)" as HomeCtrl {
+    +homeIndex(ctx) : Response
+    +homeMedia(ctx) : Response
+  }
+  class "PortfolioModel (portfolio.ts)" as PortModel {
+    +getResumeProfile(db)
+    +getProjectsWithStages(db)
+    +getVisibleSections(db)
+    +getMediaById(db, id)
+  }
+  class "HomeViews (home/live/market)" as HomeView {
+    +renderHomePage(...) : string
+    +renderMarketSection(...) : string
+  }
+  class "CatalogLang (fa.ts)" as CatLang
+  HomeCtrl --&gt; PortModel : queries
+  HomeCtrl ..&gt; HomeView : renders
+  HomeView ..&gt; CatLang : i18n
+}
+
+package "admin/ (پنل مدیریت)" #FAF5FF {
+  class "AdminControllers (auth/dash/api)" as AdmCtrl {
+    +loginPost(ctx) : Response
+    +dashboardPost(ctx) : Response
+    +apiPost(ctx) : Response
+  }
+  class "AdminModels (project/stage/sec)" as AdmModel {
+    +saveProject() / fetchGitHubRepoData()
+    +toggleStage() / computeProjectMetrics()
+    +saveSection() / saveResource()
+    +getAnalyticsStats()
+  }
+  class "AdminViews (auth/dash/res)" as AdmView {
+    +renderDashboardPage(...)
+    +renderResourcesTab(...)
+  }
+  class "AdminLang (fa.ts)" as AdmLang
+  AdmCtrl --&gt; AdmModel : mutates
+  AdmCtrl ..&gt; AdmView : renders
+  AdmView ..&gt; AdmLang : i18n
+}
+
+package "system/library/ (هسته مشترک)" #EFF6FF {
+  class "Security &amp; HTML Libs" as SysLib {
+    +e() / sanitizeHttpUrl() / calcProjectMetrics()
+    +hashPassword() / verifyPassword() / detectImageMime()
+    +getSession() / createSession() / verifySessionCsrf()
+  }
+  class "Layout &amp; MarketEngine" as MarketLib {
+    +renderLayout() / renderFontPicker()
+    +getMarketRates(db) / getMarketHistory(db)
+  }
+}
+
+interface "D1Database (13 Tables)" as D1 #F1F5F9
+class "StaticAssets (7 CSS + 11 JS)" as Assets &lt;&lt;artifact&gt;&gt; #FFF7ED
+
+Router --&gt; HomeCtrl
+Router --&gt; AdmCtrl
+HomeCtrl ..&gt; SysLib
+AdmCtrl ..&gt; SysLib
+HomeCtrl --&gt; MarketLib
+PortModel --&gt; D1
+AdmModel --&gt; D1
+MarketLib --&gt; D1
+HomeView ..&gt; Assets
+AdmView ..&gt; Assets
+@enduml</pre>
+        <div class="puml-live"></div>
+      </div></div>
+      <div class="pdf-nav">
+        <div class="nav-grp"><a href="#sec-8" class="nbtn">→ قبلی (نمودار Activity)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#puml-a3" class="nbtn code apx-sheet">🧩 کد PlantUML</a><a class="nbtn puml" target="_blank" data-puml-for="puml-5" href="https://editor.plantuml.com/">🚀 تست آنلاین</a></div>
+        <span class="pg-ind">صفحه ۸ از ۱۶</span>
+        <div class="nav-grp"><a href="#sec-9" class="nbtn">بعدی (فاز ۴ ب: ERD دیتابیس) ←</a></div>
+      </div>
+    </section>
+
+    <section id="sec-9" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top">
+          <div class="badges"><span class="std-badge">Database ERD · Crow's Foot Schema (13 Tables)</span><span class="phase-badge">فاز ۴ (ب): طراحی پایگاه داده و رابطه‌ی موجودیت‌ها</span></div>
+          <div class="view-tabs"><button type="button" class="vtab active" data-pane="pane-svg">✨ نمای گرافیکی</button><button type="button" class="vtab" data-pane="pane-puml">🧩 کد PlantUML</button></div>
+        </div>
+        <h2>فاز ۴ (ب) — نمودار رابطه‌ی موجودیت‌های پایگاه داده (D1 SQLite ERD · ۱۳ جدول)</h2>
+        <p class="sheet-desc">مدل رابطه‌ای کامل پایگاه داده Cloudflare D1 (حاصله از ۸ فایل مایگریشن 0001 تا 0008) شامل کلیدهای اصلی (PK)، کلیدهای خارجی (FK)، روابط ۱ به چند و جداول کش و تله‌متری.</p>
+      </div>
+      <div class="pane pane-svg active"><div class="diagram-frame"><svg viewBox="0 0 1120 460">
+        <defs><filter id="ds9" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.09"/></filter></defs>
+        <g filter="url(#ds9)">
+          <rect x="14" y="12" width="322" height="142" rx="9" fill="#fff" stroke="#7c3aed" stroke-width="1.6"/><rect x="14" y="12" width="322" height="24" rx="9" fill="#7c3aed"/><text x="175" y="28" text-anchor="middle" class="sw">admins (مالک و تنظیمات)</text><text x="24" y="52" class="sm">PK id | username, password_hash (PBKDF2)</text><text x="24" y="70" class="sm">full_name, job_title, bio, skills, email</text><text x="24" y="88" class="sm">github_url, social_links, donation_links</text><text x="24" y="106" class="sm">site_icon, site_name</text><text x="175" y="136" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">جدول مرکزی پروفایل، برندینگ و اطلاعات ورود مدیر</text>
+
+          <rect x="14" y="176" width="156" height="106" rx="9" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><rect x="14" y="176" width="156" height="22" rx="9" fill="#6d28d9"/><text x="92" y="191" text-anchor="middle" class="sw">sessions</text><text x="22" y="214" class="sm">PK id (64hex)</text><text x="22" y="232" class="sm">FK admin_id</text><text x="22" y="250" class="sm">csrf_token, flash</text><text x="22" y="268" class="sm">expires_at (7d)</text>
+
+          <rect x="180" y="176" width="156" height="106" rx="9" fill="#fff" stroke="#7c3aed" stroke-width="1.5"/><rect x="180" y="176" width="156" height="22" rx="9" fill="#6d28d9"/><text x="258" y="191" text-anchor="middle" class="sw">admin_logins</text><text x="188" y="214" class="sm">PK id</text><text x="188" y="232" class="sm">FK admin_id</text><text x="188" y="250" class="sm">ip, location</text><text x="188" y="268" class="sm">user_agent, at</text>
+
+          <rect x="14" y="302" width="322" height="78" rx="9" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/><rect x="14" y="302" width="322" height="22" rx="9" fill="#be123c"/><text x="175" y="317" text-anchor="middle" class="sw">login_attempts (قفل ضد بروت‌فورس)</text><text x="175" y="342" text-anchor="middle" class="sm">PK ip_hash (SHA-256) | attempts | locked_until (60s)</text><text x="175" y="366" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">جدول مستقل امنیتی جهت مسدودی موقت تلاش‌های ناموفق</text>
+
+          <rect x="358" y="12" width="212" height="126" rx="9" fill="#fff" stroke="#0284c7" stroke-width="1.6"/><rect x="358" y="12" width="212" height="24" rx="9" fill="#0284c7"/><text x="464" y="28" text-anchor="middle" class="sw">sections (بخش‌های پویا)</text><text x="368" y="53" class="sm">PK id | slug (UNIQUE)</text><text x="368" y="71" class="sm">title, subtitle, icon</text><text x="368" y="89" class="sm">kind (projects|resources)</text><text x="368" y="107" class="sm">sort_order, is_visible</text><text x="464" y="127" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">دسته‌بندی منعطف صفحه اصلی</text>
+
+          <rect x="594" y="12" width="208" height="126" rx="9" fill="#fff" stroke="#0284c7" stroke-width="1.5"/><rect x="594" y="12" width="208" height="24" rx="9" fill="#0369a1"/><text x="698" y="28" text-anchor="middle" class="sw">curated_resources</text><text x="604" y="53" class="sm">PK id | FK section_id</text><text x="604" y="71" class="sm">title, url, description</text><text x="604" y="89" class="sm">category, icon, sort_order</text><text x="604" y="107" class="sm">is_featured, reactions</text><text x="698" y="127" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">ابزارها، ربات‌ها و منابع منتخب</text>
+
+          <rect x="358" y="162" width="212" height="172" rx="9" fill="#fff" stroke="#059669" stroke-width="1.6"/><rect x="358" y="162" width="212" height="24" rx="9" fill="#059669"/><text x="464" y="178" text-anchor="middle" class="sw">projects (پروژه‌ها)</text><text x="368" y="203" class="sm">PK id | FK section_id</text><text x="368" y="221" class="sm">FK image_id -&gt; media(id)</text><text x="368" y="239" class="sm">title, summary, description</text><text x="368" y="257" class="sm">repo_url, demo_url, tech_stack</text><text x="368" y="275" class="sm">base_hours, status, stars, forks</text><text x="368" y="293" class="sm">is_fork, is_featured, emoji</text><text x="368" y="311" class="sm">reactions (JSON Counts)</text>
+
+          <rect x="594" y="176" width="208" height="134" rx="9" fill="#fff" stroke="#059669" stroke-width="1.5"/><rect x="594" y="176" width="208" height="24" rx="9" fill="#047857"/><text x="698" y="192" text-anchor="middle" class="sw">project_stages (مراحل)</text><text x="604" y="217" class="sm">PK id | FK project_id</text><text x="604" y="235" class="sm">title, details, hours_spent</text><text x="604" y="253" class="sm">is_completed, completed_at</text><text x="604" y="271" class="sm">sort_order</text><text x="698" y="297" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">محاسبه خودکار درصد و ساعات</text>
+
+          <rect x="358" y="358" width="212" height="90" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/><rect x="358" y="358" width="212" height="22" rx="9" fill="#065f46"/><text x="464" y="373" text-anchor="middle" class="sw">media (تصاویر BLOB)</text><text x="464" y="398" text-anchor="middle" class="sm">PK id (proj_*) | mime_type</text><text x="464" y="416" text-anchor="middle" class="sm">data (BLOB &lt;=1.5MB) | size_bytes</text><text x="464" y="437" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">ذخیره باینری بدون نیاز به S3/R2</text>
+
+          <rect x="824" y="12" width="282" height="96" rx="9" fill="#fff" stroke="#d97706" stroke-width="1.5"/><rect x="824" y="12" width="282" height="22" rx="9" fill="#d97706"/><text x="965" y="27" text-anchor="middle" class="sw">site_visits (بازدید یکتا)</text><text x="965" y="51" text-anchor="middle" class="sm">PK id | device_type | country, city</text><text x="965" y="69" text-anchor="middle" class="sm">UNIQUE visitor_key (sha256) | visited_at</text><text x="965" y="92" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">آمار یکتای روزانه بر مبنای تاریخ جلالی</text>
+
+          <rect x="824" y="120" width="282" height="76" rx="9" fill="#fff" stroke="#d97706" stroke-width="1.5"/><rect x="824" y="120" width="282" height="22" rx="9" fill="#b45309"/><text x="965" y="135" text-anchor="middle" class="sw">outbound_clicks (کلیک‌های خروجی)</text><text x="965" y="160" text-anchor="middle" class="sm">PK id | target_type | target_url</text><text x="965" y="180" text-anchor="middle" class="sm">clicked_at</text>
+
+          <rect x="824" y="208" width="282" height="76" rx="9" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><rect x="824" y="208" width="282" height="22" rx="9" fill="#0e7490"/><text x="965" y="223" text-anchor="middle" class="sw">market_cache (کش لحظه‌ای بازار)</text><text x="965" y="248" text-anchor="middle" class="sm">PK id/key | snapshot_json | updated_at</text><text x="965" y="268" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">مایگریشن هفتم: کش مقاوم نرخ‌ها</text>
+
+          <rect x="824" y="296" width="282" height="76" rx="9" fill="#fff" stroke="#0891b2" stroke-width="1.5"/><rect x="824" y="296" width="282" height="22" rx="9" fill="#0891b2"/><text x="965" y="311" text-anchor="middle" class="sw">live_presence (کاربران آنلاین)</text><text x="965" y="336" text-anchor="middle" class="sm">PK visitor_key | last_seen (idx)</text><text x="965" y="356" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">مایگریشن هشتم: شمارش آنلاین لحظه‌ای</text>
+        </g>
+
+        <line x1="92" y1="154" x2="92" y2="176" stroke="#7c3aed" stroke-width="1.8"/><line x1="258" y1="154" x2="258" y2="176" stroke="#7c3aed" stroke-width="1.8"/>
+        <line x1="86" y1="162" x2="98" y2="162" stroke="#7c3aed" stroke-width="1.8"/><path d="M84,176 L92,166 L100,176" fill="none" stroke="#7c3aed" stroke-width="1.6"/>
+        <line x1="252" y1="162" x2="264" y2="162" stroke="#7c3aed" stroke-width="1.8"/><path d="M250,176 L258,166 L266,176" fill="none" stroke="#7c3aed" stroke-width="1.6"/>
+        <line x1="464" y1="138" x2="464" y2="162" stroke="#0284c7" stroke-width="1.8"/><line x1="458" y1="144" x2="470" y2="144" stroke="#0284c7" stroke-width="1.8"/><path d="M456,162 L464,151 L472,162" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+        <line x1="570" y1="74" x2="594" y2="74" stroke="#0284c7" stroke-width="1.8"/><line x1="576" y1="68" x2="576" y2="80" stroke="#0284c7" stroke-width="1.8"/><path d="M594,66 L583,74 L594,82" fill="none" stroke="#0284c7" stroke-width="1.6"/>
+        <line x1="570" y1="242" x2="594" y2="242" stroke="#059669" stroke-width="1.8"/><line x1="576" y1="236" x2="576" y2="248" stroke="#059669" stroke-width="1.8"/><path d="M594,234 L583,242 L594,250" fill="none" stroke="#059669" stroke-width="1.6"/>
+        <line x1="464" y1="334" x2="464" y2="358" stroke="#059669" stroke-width="1.8"/><circle cx="464" cy="346" r="4" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+
+        <rect x="594" y="388" width="512" height="58" rx="10" fill="#f8fafc" stroke="#cbd5e1"/><text x="850" y="410" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">راهنمای نمادهای استاندارد پایگاه داده (Crow's Foot)</text><text x="850" y="432" text-anchor="middle" class="sm">|| One (1)  |  -&lt; Many (0..*)  |  o| Zero-or-One (0..1)  |  13 Tables · 8 Migrations</text>
+        <rect x="14" y="392" width="322" height="54" rx="10" fill="#f8fafc" stroke="#cbd5e1"/><text x="175" y="415" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">امنیت و یکپارچگی دیتابیس</text><text x="175" y="434" text-anchor="middle" class="sm">100% Parameterized SQL + Atomic db.batch()</text>
+      </svg></div></div>
+      <div class="pane pane-puml"><div class="puml-card">
+        <div class="puml-bar"><span>09_database_erd_d1.puml</span><div class="puml-btns"><button type="button" class="pbtn" data-act="copy">📋 کپی کد</button><a class="pbtn run" target="_blank" data-puml-for="puml-9" href="https://editor.plantuml.com/">🚀 اجرا در editor.plantuml.com</a><button type="button" class="pbtn" data-act="live">🌐 پیش‌نمایش SVG</button></div></div>
+        <pre id="puml-9" class="puml-code">@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam defaultFontName DejaVu Sans
+title Database ERD - Cloudflare D1 (13 Tables / 8 Migrations)
+
+entity "admins" as ADM {
+  * id : INTEGER &lt;&lt;PK&gt;&gt;
+  --
+  username, password_hash
+  full_name, job_title, bio, skills
+  social_links, donation_links
+  site_icon, site_name
+}
+entity "sessions" as SES {
+  * id : TEXT &lt;&lt;PK&gt;&gt;
+  --
+  * admin_id : INTEGER &lt;&lt;FK&gt;&gt;
+  csrf_token, flash, expires_at
+}
+entity "admin_logins" as LOG {
+  * id : INTEGER &lt;&lt;PK&gt;&gt;
+  --
+  * admin_id : INTEGER &lt;&lt;FK&gt;&gt;
+  ip, location, user_agent, logged_in_at
+}
+entity "sections" as SEC {
+  * id : INTEGER &lt;&lt;PK&gt;&gt;
+  --
+  slug, title, subtitle, icon
+  kind, sort_order, is_visible
+}
+entity "projects" as PRJ {
+  * id : INTEGER &lt;&lt;PK&gt;&gt;
+  --
+  section_id : INTEGER &lt;&lt;FK&gt;&gt;
+  image_id : TEXT &lt;&lt;FK&gt;&gt;
+  title, summary, tech_stack
+  base_hours, status, stars, forks
+  is_fork, is_featured, emoji, reactions
+}
+entity "project_stages" as STG {
+  * id : INTEGER &lt;&lt;PK&gt;&gt;
+  --
+  * project_id : INTEGER &lt;&lt;FK&gt;&gt;
+  title, details, hours_spent
+  is_completed, sort_order
+}
+entity "curated_resources" as RES {
+  * id : INTEGER &lt;&lt;PK&gt;&gt;
+  --
+  section_id : INTEGER &lt;&lt;FK&gt;&gt;
+  title, url, category, icon
+  sort_order, is_featured, reactions
+}
+entity "media" as MED {
+  * id : TEXT &lt;&lt;PK&gt;&gt;
+  --
+  mime_type, data (BLOB), size_bytes
+}
+entity "Standalone Security &amp; Telemetry" as TEL {
+  * login_attempts (ip_hash PK, locked_until)
+  * site_visits (id PK, visitor_key UNIQUE)
+  * outbound_clicks (id PK, target_type)
+  * market_cache (snapshot_json, updated_at)
+  * live_presence (visitor_key PK, last_seen)
+}
+
+ADM ||--o{ SES
+ADM ||--o{ LOG
+SEC ||--o{ PRJ
+SEC ||--o{ RES
+PRJ ||--o{ STG
+MED |o--o| PRJ
+@enduml</pre>
+        <div class="puml-live"></div>
+      </div></div>
+      <div class="pdf-nav">
+        <div class="nav-grp"><a href="#sec-5" class="nbtn">→ قبلی (کلاس‌ها و MVC-L)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#puml-a5" class="nbtn code apx-sheet">🧩 کد PlantUML</a><a class="nbtn puml" target="_blank" data-puml-for="puml-9" href="https://editor.plantuml.com/">🚀 تست آنلاین</a></div>
+        <span class="pg-ind">صفحه ۹ از ۱۶</span>
+        <div class="nav-grp"><a href="#sec-6" class="nbtn">بعدی (فاز ۵: نمودار حالت) ←</a></div>
+      </div>
+    </section>
+    <section id="sec-6" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top">
+          <div class="badges"><span class="std-badge">UML 2.5 · State Machine Diagram</span><span class="phase-badge">فاز ۵: نمودار حالت (چرخه حیات وضعیت‌ها در سیستم)</span></div>
+          <div class="view-tabs"><button type="button" class="vtab active" data-pane="pane-svg">✨ نمای گرافیکی</button><button type="button" class="vtab" data-pane="pane-puml">🧩 کد PlantUML</button></div>
+        </div>
+        <h2>فاز ۵ — نمودار ماشین حالت (State Machine): پروژه، نشست امنیتی و کش بازار</h2>
+        <p class="sheet-desc">مدل‌سازی تغییر حالت‌های قطعی سیستم بر پایه رخدادها و شروط کنترلی (Guard Conditions): وضعیت خودکار پروژه، قفل ضد بروت‌فورس نشست و تاب‌آوری داده‌های بازار.</p>
+      </div>
+      <div class="pane pane-svg active"><div class="diagram-frame"><svg viewBox="0 0 1120 460">
+        <defs>
+          <filter id="ds6" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.1"/></filter>
+          <marker id="sm1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0284c7"/></marker>
+          <marker id="sm2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#7c3aed"/></marker>
+          <marker id="sm3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+          <marker id="smr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#e11d48"/></marker>
+        </defs>
+        <rect x="14" y="12" width="356" height="438" rx="16" fill="#eff6ff" fill-opacity=".5" stroke="#0284c7" stroke-width="1.6"/>
+        <rect x="14" y="12" width="356" height="31" rx="16" fill="#0284c7"/><text x="192" y="32" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">ماشین حالت وضعیت پروژه</text>
+        <circle cx="192" cy="66" r="9" fill="#0f172a"/><line x1="192" y1="75" x2="192" y2="100" stroke="#0284c7" stroke-width="1.8" marker-end="url(#sm1)"/>
+        <g filter="url(#ds6)">
+          <rect x="52" y="102" width="280" height="64" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/><line x1="52" y1="128" x2="332" y2="128" stroke="#bae6fd"/><text x="192" y="120" text-anchor="middle" class="st" fill="#0369a1">InProgress (در حال توسعه)</text><text x="192" y="150" text-anchor="middle" class="sm">entry / computeProjectMetrics()</text>
+          <rect x="52" y="216" width="280" height="64" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><line x1="52" y1="242" x2="332" y2="242" stroke="#a7f3d0"/><text x="192" y="234" text-anchor="middle" class="st" fill="#047857">Completed (تکمیل‌شده)</text><text x="192" y="264" text-anchor="middle" class="sm">progress = 100% | done == total</text>
+          <rect x="52" y="334" width="280" height="60" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/><line x1="52" y1="360" x2="332" y2="360" stroke="#fde68a"/><text x="192" y="352" text-anchor="middle" class="st" fill="#92400e">Paused (متوقف موقت)</text><text x="192" y="381" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">عدم تغییر خودکار وضعیت توسط تیک مراحل</text>
+        </g>
+        <path d="M126,166 L126,214" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#sm3)"/><text x="72" y="194" text-anchor="middle" class="sm">[done==total]</text>
+        <path d="M258,216 L258,168" fill="none" stroke="#0284c7" stroke-width="1.8" marker-end="url(#sm1)"/><text x="310" y="194" text-anchor="middle" class="sm">[uncheck/add]</text>
+        <path d="M192,280 L192,332" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#sm1)"/><text x="262" y="310" text-anchor="middle" class="sm">[status=paused]</text>
+        <path d="M52,364 C24,326 24,176 50,134" fill="none" stroke="#0284c7" stroke-width="1.6" marker-end="url(#sm1)"/>
+        <rect x="34" y="408" width="316" height="30" rx="8" fill="#dbeafe"/><text x="192" y="427" text-anchor="middle" class="sm">total_hours = base_hours + sum(stage_hours)</text>
+
+        <rect x="384" y="12" width="356" height="438" rx="16" fill="#faf5ff" fill-opacity=".55" stroke="#7c3aed" stroke-width="1.6"/>
+        <rect x="384" y="12" width="356" height="31" rx="16" fill="#7c3aed"/><text x="562" y="32" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">ماشین حالت نشست و قفل امنیتی</text>
+        <circle cx="562" cy="66" r="9" fill="#0f172a"/><line x1="562" y1="75" x2="562" y2="100" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#sm2)"/>
+        <g filter="url(#ds6)">
+          <rect x="422" y="102" width="280" height="58" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/><text x="562" y="126" text-anchor="middle" class="st">Guest / Pre-Auth (مهمان)</text><text x="562" y="146" text-anchor="middle" class="sm">issuePreAuthCsrf(sg_csrf)</text>
+          <rect x="398" y="216" width="154" height="68" rx="14" fill="#fff1f2" stroke="#e11d48" stroke-width="1.8"/><text x="475" y="242" text-anchor="middle" class="st" fill="#be123c">Locked 60s</text><text x="475" y="262" text-anchor="middle" class="sm">HTTP 429 · IP Hash</text><text x="475" y="276" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">پس از پنج خطای متوالی</text>
+          <rect x="572" y="216" width="154" height="68" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="1.8"/><text x="649" y="242" text-anchor="middle" class="st" fill="#047857">Authenticated</text><text x="649" y="262" text-anchor="middle" class="sm">sg_sid (7d) + CSRF</text><text x="649" y="276" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">ثبت ورود در ممیزی</text>
+        </g>
+        <path d="M510,160 L475,214" fill="none" stroke="#e11d48" stroke-width="1.8" marker-end="url(#smr)"/><text x="444" y="192" text-anchor="middle" class="sm" fill="#be123c">[fails &gt;= 5]</text>
+        <path d="M442,216 C418,186 420,138 420,132" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#sm2)"/><text x="424" y="172" text-anchor="middle" class="sm">[60s]</text>
+        <path d="M614,160 L649,214" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#sm3)"/><text x="676" y="192" text-anchor="middle" class="sm" fill="#047857">[PBKDF2 OK]</text>
+        <line x1="649" y1="284" x2="649" y2="334" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#sm2)"/><text x="649" y="314" text-anchor="middle" class="sm">[logout / TTL]</text>
+        <circle cx="649" cy="352" r="14" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="649" cy="352" r="8" fill="#0f172a"/>
+        <rect x="404" y="388" width="316" height="50" rx="10" fill="#ede9fe"/><text x="562" y="408" text-anchor="middle" class="st" fill="#5b21b6" direction="rtl" unicode-bidi="embed">پاکسازی خودکار نشست‌های منقضی</text><text x="562" y="427" text-anchor="middle" class="sm">DELETE FROM sessions WHERE expires_at &lt;= now</text>
+
+        <rect x="754" y="12" width="352" height="438" rx="16" fill="#ecfdf5" fill-opacity=".5" stroke="#059669" stroke-width="1.6"/>
+        <rect x="754" y="12" width="352" height="31" rx="16" fill="#059669"/><text x="930" y="32" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">ماشین حالت کش تاب‌آور بازار</text>
+        <circle cx="930" cy="66" r="9" fill="#0f172a"/><line x1="930" y1="75" x2="930" y2="100" stroke="#059669" stroke-width="1.8" marker-end="url(#sm3)"/>
+        <g filter="url(#ds6)">
+          <rect x="792" y="102" width="276" height="60" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/><text x="930" y="127" text-anchor="middle" class="st">Unavailable (بدون داده اولیه)</text><text x="930" y="147" text-anchor="middle" class="sm">createEmptySnapshot()</text>
+          <rect x="792" y="212" width="276" height="68" rx="14" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/><text x="930" y="238" text-anchor="middle" class="st" fill="#047857">Live (داده زنده و تازه)</text><text x="930" y="258" text-anchor="middle" class="sm">Promise.allSettled(9 APIs) -&gt; Save D1</text>
+          <rect x="792" y="328" width="276" height="68" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/><text x="930" y="354" text-anchor="middle" class="st" fill="#92400e">Cached (بازیابی تاب‌آور)</text><text x="930" y="374" text-anchor="middle" class="sm">Stale-While-Revalidate · market_cache</text>
+        </g>
+        <line x1="930" y1="162" x2="930" y2="210" stroke="#059669" stroke-width="1.8" marker-end="url(#sm3)"/><text x="1008" y="190" text-anchor="middle" class="sm">[API Fetch OK]</text>
+        <path d="M862,280 L862,326" fill="none" stroke="#e11d48" stroke-width="1.8" marker-end="url(#smr)"/><text x="812" y="307" text-anchor="middle" class="sm" fill="#be123c">[5s Timeout]</text>
+        <path d="M998,328 L998,282" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#sm3)"/><text x="1050" y="307" text-anchor="middle" class="sm">[Recovered]</text>
+        <rect x="772" y="408" width="316" height="30" rx="8" fill="#d1fae5"/><text x="930" y="427" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">تضمین نمایش پیوسته نرخ حتی هنگام قطعی فیدهای بیرونی</text>
+      </svg></div></div>
+      <div class="pane pane-puml"><div class="puml-card">
+        <div class="puml-bar"><span>06_uml_state_machines.puml</span><div class="puml-btns"><button type="button" class="pbtn" data-act="copy">📋 کپی کد</button><a class="pbtn run" target="_blank" data-puml-for="puml-6" href="https://editor.plantuml.com/">🚀 اجرا در editor.plantuml.com</a><button type="button" class="pbtn" data-act="live">🌐 پیش‌نمایش SVG</button></div></div>
+        <pre id="puml-6" class="puml-code">@startuml
+hide empty description
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam defaultFontName DejaVu Sans
+title UML 2.5 State Machine - SilentGalaxy Lifecycles
+
+state "۱. وضعیت پروژه (ProjectStatus)" as ProjState #EFF6FF {
+  [*] --&gt; InProgress : ایجاد پروژه (base_hours)
+  InProgress --&gt; Completed : [done == total &amp; total &gt; 0]\n/ auto-set completed
+  Completed --&gt; InProgress : [افزودن یا تیک‌برداری مرحله]\n/ recalc progress
+  InProgress --&gt; Paused : [manual status = paused]
+  Paused --&gt; InProgress : [manual resume]
+}
+
+state "۲. نشست و قفل IP (Auth &amp; Session)" as AuthState #FAF5FF {
+  [*] --&gt; Guest
+  Guest --&gt; Locked60s : [login fails &gt;= 5]\n/ HTTP 429 (login_attempts)
+  Locked60s --&gt; Guest : [60s elapsed]
+  Guest --&gt; Authenticated : [PBKDF2 &amp; CSRF valid]\n/ issue sg_sid (7d)
+  Authenticated --&gt; [*] : [logout / expires_at &lt;= now]\n/ destroySession()
+}
+
+state "۳. وضعیت کش بازار (RateStatus)" as MktState #ECFDF5 {
+  [*] --&gt; Unavailable
+  Unavailable --&gt; Live : [API response OK] / save market_cache
+  Live --&gt; Cached : [upstream timeout 5s] / fallback D1
+  Cached --&gt; Live : [refresh succeeded] / status = live
+}
+@enduml</pre>
+        <div class="puml-live"></div>
+      </div></div>
+      <div class="pdf-nav">
+        <div class="nav-grp"><a href="#sec-9" class="nbtn">→ قبلی (ERD دیتابیس)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#puml-a3" class="nbtn code apx-sheet">🧩 کد PlantUML</a><a class="nbtn puml" target="_blank" data-puml-for="puml-6" href="https://editor.plantuml.com/">🚀 تست آنلاین</a></div>
+        <span class="pg-ind">صفحه ۸ از <span class="pg-tot">۱۳</span> · فاز ۵ (State Machine)</span>
+        <div class="nav-grp"><a href="#sec-7" class="nbtn">بعدی (فاز ۶: استقرار کلادفلر) ←</a></div>
+      </div>
+    </section>
+    <section id="sec-7" class="sheet">
+      <div class="sheet-head">
+        <div class="head-top">
+          <div class="badges"><span class="std-badge">UML 2.5 · Deployment Diagram (Cloudflare Edge)</span><span class="phase-badge">فاز ۶: معماری فیزیکی و نمودار استقرار کلادفلر</span></div>
+          <div class="view-tabs"><button type="button" class="vtab active" data-pane="pane-svg">✨ نمای گرافیکی</button><button type="button" class="vtab" data-pane="pane-puml">🧩 کد PlantUML</button></div>
+        </div>
+        <h2>فاز ۶ — معماری فیزیکی و نمودار استقرار روی شبکه لبه کلادفلر (Cloudflare Edge)</h2>
+        <p class="sheet-desc">مدل‌سازی نودهای استقرار واقعی سامانه بر اساس wrangler.jsonc: سرو فایل‌های استاتیک پیش از بیدارشدن کارگر، اجرای کد در محیط V8 Isolate، اتصال داخلی به دیتابیس D1 و تجمیع مقاوم فیدهای بازار.</p>
+      </div>
+      <div class="pane pane-svg active"><div class="diagram-frame"><svg viewBox="0 0 1120 460">
+        <defs>
+          <filter id="ds7" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.11"/></filter>
+          <linearGradient id="gCf2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ea580c"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
+          <linearGradient id="gWk2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+          <marker id="df1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#ea580c"/></marker>
+          <marker id="df2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0284c7"/></marker>
+          <marker id="df3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#059669"/></marker>
+        </defs>
+        <g filter="url(#ds7)">
+          <polygon points="14,118 30,104 214,104 198,118" fill="#334155"/><polygon points="198,118 214,104 214,250 198,264" fill="#1e293b"/>
+          <rect x="14" y="118" width="184" height="146" fill="#0f172a"/><text x="106" y="144" text-anchor="middle" class="smw">&lt;&lt;device&gt;&gt;</text><text x="106" y="166" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">مرورگر کاربر نهایی</text><text x="106" y="190" text-anchor="middle" class="ssw" direction="rtl" unicode-bidi="embed">دسکتاپ یا موبایل بدون نصب</text><text x="106" y="212" text-anchor="middle" class="smw">FOUCH Guard + M3 JS</text><text x="106" y="232" text-anchor="middle" class="smw">LocalStorage Preferences</text>
+          <rect x="14" y="288" width="196" height="86" rx="11" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><text x="112" y="313" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">دامنه و هدایت ۳۰۱</text><text x="112" y="334" text-anchor="middle" class="sm">www -&gt; silentgalaxy.ir</text><text x="112" y="356" text-anchor="middle" class="sm">TLS 1.3 + HTTP/2-3</text>
+        </g>
+
+        <rect x="234" y="10" width="576" height="440" rx="18" fill="#fffaf5" stroke="#ea580c" stroke-dasharray="7 5" stroke-width="1.7"/>
+        <text x="522" y="31" text-anchor="middle" class="sm" fill="#c2410c">&lt;&lt;cloud&gt;&gt; Cloudflare Global Anycast Edge Network (wrangler.jsonc)</text>
+        <g filter="url(#ds7)">
+          <rect x="248" y="162" width="152" height="132" rx="12" fill="#fff" stroke="#ea580c" stroke-width="1.6"/><text x="324" y="186" text-anchor="middle" class="st" fill="#9a3412" direction="rtl" unicode-bidi="embed">روتر ورودی لبه</text><text x="324" y="207" text-anchor="middle" class="sm">run_worker_first:</text><text x="324" y="225" text-anchor="middle" class="sm" fill="#be123c">false</text><text x="324" y="250" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">تفکیک فایل ایستا</text><text x="324" y="270" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">پیش از اجرای کارگر</text>
+
+          <polygon points="424,52 438,40 796,40 782,52" fill="#fb923c"/><polygon points="782,52 796,40 796,116 782,128" fill="#c2410c"/>
+          <rect x="424" y="52" width="358" height="76" fill="url(#gCf2)"/><text x="603" y="74" text-anchor="middle" class="smw">&lt;&lt;artifact&gt;&gt; ASSETS Binding (./public)</text><text x="603" y="95" text-anchor="middle" class="sw" direction="rtl" unicode-bidi="embed">سرو مستقیم هفت فایل استایل و یازده اسکریپت</text><text x="603" y="114" text-anchor="middle" class="smw">Zero Worker CPU · Edge CDN Cache</text>
+
+          <polygon points="424,154 438,142 796,142 782,154" fill="#38bdf8"/><polygon points="782,154 796,142 796,274 782,286" fill="#1e40af"/>
+          <rect x="424" y="154" width="358" height="132" fill="url(#gWk2)"/><text x="603" y="176" text-anchor="middle" class="smw">&lt;&lt;executionEnvironment&gt;&gt; Worker V8 Isolate</text><text x="603" y="195" text-anchor="middle" class="smw">src/index.ts · 0ms Cold Start · Web Crypto</text>
+          <rect x="438" y="208" width="104" height="64" rx="7" fill="#fff" fill-opacity=".16"/><text x="490" y="232" text-anchor="middle" class="sw">SSR HTML</text><text x="490" y="252" text-anchor="middle" class="smw">/ · /admin</text>
+          <rect x="551" y="208" width="104" height="64" rx="7" fill="#fff" fill-opacity=".16"/><text x="603" y="232" text-anchor="middle" class="sw">JSON API</text><text x="603" y="252" text-anchor="middle" class="smw">/api/*</text>
+          <rect x="664" y="208" width="104" height="64" rx="7" fill="#fff" fill-opacity=".16"/><text x="716" y="232" text-anchor="middle" class="sw">Media BLOB</text><text x="716" y="252" text-anchor="middle" class="smw">/media/:id</text>
+
+          <rect x="424" y="302" width="372" height="136" rx="14" fill="#064e3b" stroke="#10b981" stroke-width="1.8"/><text x="610" y="325" text-anchor="middle" class="smw">&lt;&lt;database&gt;&gt; Cloudflare D1 SQLite (binding: DB)</text><text x="610" y="344" text-anchor="middle" class="ssw" direction="rtl" unicode-bidi="embed">سیزده جدول رابطه‌ای در هشت مایگریشن بدون نیاز به سرور مجزا</text>
+          <rect x="436" y="358" width="82" height="64" rx="7" fill="#ecfdf5"/><text x="477" y="380" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">محتوا</text><text x="477" y="399" text-anchor="middle" class="ss">projects</text><text x="477" y="412" text-anchor="middle" class="ss">stages/sec</text>
+          <rect x="525" y="358" width="82" height="64" rx="7" fill="#ecfdf5"/><text x="566" y="380" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">امنیت</text><text x="566" y="399" text-anchor="middle" class="ss">admins</text><text x="566" y="412" text-anchor="middle" class="ss">sessions</text>
+          <rect x="614" y="358" width="82" height="64" rx="7" fill="#ecfdf5"/><text x="655" y="380" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">آمار</text><text x="655" y="399" text-anchor="middle" class="ss">visits</text><text x="655" y="412" text-anchor="middle" class="ss">presence</text>
+          <rect x="703" y="358" width="82" height="64" rx="7" fill="#d1fae5"/><text x="744" y="380" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">کش و مدیا</text><text x="744" y="399" text-anchor="middle" class="ss">media BLOB</text><text x="744" y="412" text-anchor="middle" class="ss">market_cache</text>
+        </g>
+        <line x1="214" y1="208" x2="246" y2="208" stroke="#ea580c" stroke-width="2" marker-end="url(#df1)"/>
+        <path d="M324,162 C324,100 374,90 422,90" fill="none" stroke="#ea580c" stroke-width="2" marker-end="url(#df1)"/>
+        <line x1="400" y1="220" x2="422" y2="220" stroke="#0284c7" stroke-width="2" marker-end="url(#df2)"/>
+        <line x1="603" y1="286" x2="603" y2="300" stroke="#059669" stroke-width="2.2" marker-end="url(#df3)"/>
+
+        <g filter="url(#ds7)">
+          <rect x="828" y="18" width="278" height="110" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/><text x="967" y="42" text-anchor="middle" class="sm">&lt;&lt;external&gt;&gt; GitHub REST API</text><text x="967" y="64" text-anchor="middle" class="st" direction="rtl" unicode-bidi="embed">واکشی خودکار متادیتا، ستاره و فورک</text><text x="967" y="88" text-anchor="middle" class="sm">HTTPS fetch(api.github.com)</text><text x="967" y="110" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">فقط هنگام درخواست مدیر در ویرایشگر</text>
+          <rect x="828" y="144" width="278" height="178" rx="12" fill="#eff6ff" stroke="#38bdf8" stroke-width="1.5"/><text x="967" y="167" text-anchor="middle" class="sm">&lt;&lt;external&gt;&gt; Market &amp; Crypto Feeds</text><text x="967" y="189" text-anchor="middle" class="sm">Nobitex · Kifpool · Wallex · TGJU</text><text x="967" y="207" text-anchor="middle" class="sm">WallGold · CoinGecko · Bybit · KuCoin</text><text x="967" y="230" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">فراخوانی موازی با تایم‌اوت پنج ثانیه</text><text x="967" y="250" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">ذخیره خودکار در جدول کش دیتابیس</text><text x="967" y="272" text-anchor="middle" class="sm">D1 market_cache (Stale Fallback)</text><text x="967" y="298" text-anchor="middle" class="ss" fill="#047857" direction="rtl" unicode-bidi="embed">بدون خطای صفحه حتی در اختلال منبع</text>
+          <rect x="828" y="338" width="278" height="112" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/><text x="967" y="363" text-anchor="middle" class="st" fill="#047857" direction="rtl" unicode-bidi="embed">بهینه‌سازی معماری بدون هزینه</text><text x="967" y="385" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">صد هزار درخواست روزانه پلن رایگان</text><text x="967" y="405" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">حذف سرویس ذخیره‌ساز مجزا با مدیا در دیتابیس</text><text x="967" y="425" text-anchor="middle" class="ss" direction="rtl" unicode-bidi="embed">کش یک‌ساله برای تصاویر بارگذاری‌شده</text>
+        </g>
+        <path d="M782,186 L826,82" fill="none" stroke="#0284c7" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#df2)"/>
+        <line x1="782" y1="222" x2="826" y2="222" stroke="#0284c7" stroke-width="1.7" stroke-dasharray="4 3" marker-end="url(#df2)"/>
+      </svg></div></div>
+      <div class="pane pane-puml"><div class="puml-card">
+        <div class="puml-bar"><span>07_uml_deployment_cloudflare.puml</span><div class="puml-btns"><button type="button" class="pbtn" data-act="copy">📋 کپی کد</button><a class="pbtn run" target="_blank" data-puml-for="puml-7" href="https://editor.plantuml.com/">🚀 اجرا در editor.plantuml.com</a><button type="button" class="pbtn" data-act="live">🌐 پیش‌نمایش SVG</button></div></div>
+        <pre id="puml-7" class="puml-code">@startuml
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam defaultFontName DejaVu Sans
+title UML Deployment Diagram - Cloudflare Edge Architecture ($0/mo)
+
+node "دستگاه کاربر" as Client &lt;&lt;device&gt;&gt; {
+  artifact "Modern Browser (M3 UI + 11 JS)" as Brw
+}
+
+cloud "Cloudflare Anycast Edge\n[silentgalaxy.ir · TLS 1.3]" as Edge {
+  node "Edge Router (run_worker_first: false)" as Gate
+  artifact "ASSETS Binding (./public)" as Static #FFEDD5
+  node "Worker V8 Isolate" as Worker &lt;&lt;executionEnvironment&gt;&gt; #DBEAFE {
+    component "SSR Engine (catalog/admin)"
+    component "JSON APIs (/api/* &amp; /admin/api)"
+    component "Media Server (/media/:id)"
+  }
+}
+
+database "Cloudflare D1 SQLite\n[silent_galaxy · 13 Tables]" as D1 #D1FAE5
+cloud "External APIs\n[GitHub + 9 Market Feeds]" as Ext #F1F5F9
+
+Client --&gt; Gate : HTTPS (HTTP/2-3)
+Gate --&gt; Static : /assets/* (0ms CPU)
+Gate --&gt; Worker : Dynamic Routes
+Worker --&gt; D1 : env.DB Binding
+Worker ..&gt; Ext : fetch() 5s Timeout
+@enduml</pre>
+        <div class="puml-live"></div>
+      </div></div>
+      <div class="pdf-nav">
+        <div class="nav-grp"><a href="#sec-6" class="nbtn">→ قبلی (نمودار حالت)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#puml-a4" class="nbtn code apx-sheet">🧩 کد PlantUML</a><a class="nbtn puml" target="_blank" data-puml-for="puml-7" href="https://editor.plantuml.com/">🚀 تست آنلاین</a></div>
+        <span class="pg-ind">صفحه ۹ از <span class="pg-tot">۱۳</span> · فاز ۶ (Deployment)</span>
+        <div class="nav-grp"><a href="#puml-a1" class="nbtn apx-sheet">بعدی (ضمیمه کد ۱ و ۲) ←</a></div>
+      </div>
+    </section>
+
+    <section id="puml-a1" class="sheet apx-sheet">
+      <div class="sheet-head"><h2>ضمیمه کدهای استاندارد PlantUML (بخش ۱ از ۵) — کد ۱ و ۲</h2><p class="sheet-desc">کدهای خام بدون ligature برای کپی مستقیم یا بازکردن با یک کلیک درون editor.plantuml.com حتی از داخل فایل PDF.</p></div>
+      <div class="apx-grid">
+        <div class="apx-card" data-from="puml-1"><div class="apx-head"><b>01_c4_context_srs.puml</b><div class="apx-links"><a href="#sec-1" class="apx-link alt">↩ دیاگرام ۱</a><a target="_blank" data-puml-for="puml-1" href="https://editor.plantuml.com/" class="apx-link">🚀 اجرا در PlantUML</a></div></div><pre class="apx-pre"></pre></div>
+        <div class="apx-card" data-from="puml-2"><div class="apx-head"><b>02_uml_use_case.puml</b><div class="apx-links"><a href="#sec-2" class="apx-link alt">↩ دیاگرام ۲</a><a target="_blank" data-puml-for="puml-2" href="https://editor.plantuml.com/" class="apx-link">🚀 اجرا در PlantUML</a></div></div><pre class="apx-pre"></pre></div>
+      </div>
+      <div class="pdf-nav"><div class="nav-grp"><a href="#sec-7" class="nbtn">→ قبلی (فاز ۶)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a></div><span class="pg-ind">صفحه ۱۰ از ۱۳ · ضمیمه PlantUML (۱/۵)</span><div class="nav-grp"><a href="#puml-a2" class="nbtn">بعدی (کد ۳ و ۴) ←</a></div></div>
+    </section>
+
+    <section id="puml-a2" class="sheet apx-sheet">
+      <div class="sheet-head"><h2>ضمیمه کدهای استاندارد PlantUML (بخش ۲ از ۵) — کد ۳ و ۴</h2><p class="sheet-desc">مدل‌سازی توالی تعامل کاربر/مدیر (Sequence) و جریان ۷ لایه OSI به همراه سدهای امنیتی (Activity).</p></div>
+      <div class="apx-grid">
+        <div class="apx-card" data-from="puml-3"><div class="apx-head"><b>03_uml_sequence_flow.puml</b><div class="apx-links"><a href="#sec-3" class="apx-link alt">↩ دیاگرام ۳</a><a target="_blank" data-puml-for="puml-3" href="https://editor.plantuml.com/" class="apx-link">🚀 اجرا در PlantUML</a></div></div><pre class="apx-pre"></pre></div>
+        <div class="apx-card" data-from="puml-4"><div class="apx-head"><b>04_osi_and_security_flow.puml</b><div class="apx-links"><a href="#sec-4" class="apx-link alt">↩ دیاگرام ۴</a><a target="_blank" data-puml-for="puml-4" href="https://editor.plantuml.com/" class="apx-link">🚀 اجرا در PlantUML</a></div></div><pre class="apx-pre"></pre></div>
+      </div>
+      <div class="pdf-nav"><div class="nav-grp"><a href="#puml-a1" class="nbtn">→ قبلی (کد ۱ و ۲)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a></div><span class="pg-ind">صفحه ۱۱ از ۱۳ · ضمیمه PlantUML (۲/۵)</span><div class="nav-grp"><a href="#puml-a3" class="nbtn">بعدی (کد ۵ و ۶) ←</a></div></div>
+    </section>
+
+    <section id="puml-a3" class="sheet apx-sheet">
+      <div class="sheet-head"><h2>ضمیمه کدهای استاندارد PlantUML (بخش ۳ از ۵) — کد ۵ و ۶</h2><p class="sheet-desc">نمودار کلاس و ارتباط فایل‌های MVC-L و نمودار ماشین حالت وضعیت پروژه، نشست امنیتی و کش بازار.</p></div>
+      <div class="apx-grid">
+        <div class="apx-card" data-from="puml-5"><div class="apx-head"><b>05_uml_class_mvcl.puml</b><div class="apx-links"><a href="#sec-5" class="apx-link alt">↩ دیاگرام ۵</a><a target="_blank" data-puml-for="puml-5" href="https://editor.plantuml.com/" class="apx-link">🚀 اجرا در PlantUML</a></div></div><pre class="apx-pre" style="font-size:8.1px;line-height:1.19"></pre></div>
+        <div class="apx-card" data-from="puml-6"><div class="apx-head"><b>06_uml_state_machines.puml</b><div class="apx-links"><a href="#sec-6" class="apx-link alt">↩ دیاگرام ۶</a><a target="_blank" data-puml-for="puml-6" href="https://editor.plantuml.com/" class="apx-link">🚀 اجرا در PlantUML</a></div></div><pre class="apx-pre" style="font-size:8.6px;line-height:1.25"></pre></div>
+      </div>
+      <div class="pdf-nav"><div class="nav-grp"><a href="#puml-a2" class="nbtn">→ قبلی (کد ۳ و ۴)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a></div><span class="pg-ind">صفحه ۱۲ از ۱۳ · ضمیمه PlantUML (۳/۵)</span><div class="nav-grp"><a href="#puml-a4" class="nbtn">بعدی (کد ۷ و جمع‌بندی) ←</a></div></div>
+    </section>
+
+    <section id="puml-a4" class="sheet apx-sheet">
+      <div class="sheet-head"><h2>ضمیمه کدهای استاندارد PlantUML (بخش ۴ از ۵) — کد ۷ و ۸</h2><p class="sheet-desc">نمودار استقرار ابری کلادفلر (Deployment) و نمودار فعالیت با خطوط شنا (Activity Swimlanes).</p></div>
+      <div class="apx-grid">
+        <div class="apx-card" data-from="puml-7"><div class="apx-head"><b>07_uml_deployment_cloudflare.puml</b><div class="apx-links"><a href="#sec-7" class="apx-link alt">↩ دیاگرام ۷</a><a target="_blank" data-puml-for="puml-7" href="https://editor.plantuml.com/" class="apx-link">🚀 اجرا در PlantUML</a></div></div><pre class="apx-pre"></pre></div>
+        <div class="apx-card" data-from="puml-8"><div class="apx-head"><b>08_uml_activity_swimlanes.puml</b><div class="apx-links"><a href="#sec-8" class="apx-link alt">↩ دیاگرام ۸</a><a target="_blank" data-puml-for="puml-8" href="https://editor.plantuml.com/" class="apx-link">🚀 اجرا در PlantUML</a></div></div><pre class="apx-pre"></pre></div>
+      </div>
+      <div class="pdf-nav"><div class="nav-grp"><a href="#puml-a3" class="nbtn">→ قبلی (کد ۵ و ۶)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a></div><span class="pg-ind">صفحه ۱۵ از ۱۶</span><div class="nav-grp"><a href="#puml-a5" class="nbtn">بعدی (کد ۹ و جمع‌بندی) ←</a></div></div>
+    </section>
+
+    <section id="puml-a5" class="sheet apx-sheet">
+      <div class="sheet-head"><h2>ضمیمه کدهای استاندارد PlantUML (بخش ۵ از ۵) — کد ۹ و جمع‌بندی نهایی</h2><p class="sheet-desc">نمودار رابطه‌ی موجودیت‌های دیتابیس D1 (۱۳ جدول) و خلاصه تطبیق کامل با سرفصل ۶ فازی آزمایشگاه مهندسی نرم‌افزار.</p></div>
+      <div class="apx-grid">
+        <div class="apx-card" data-from="puml-9"><div class="apx-head"><b>09_database_erd_d1.puml</b><div class="apx-links"><a href="#sec-9" class="apx-link alt">↩ دیاگرام ۹</a><a target="_blank" data-puml-for="puml-9" href="https://editor.plantuml.com/" class="apx-link">🚀 اجرا در PlantUML</a></div></div><pre class="apx-pre" style="font-size:7.9px;line-height:1.17"></pre></div>
+        <div class="apx-card"><div class="apx-head"><b>✅ خلاصه تطبیق ۹ دیاگرام با ۶ فاز آزمایشگاه مهندسی نرم‌افزار</b></div><div style="padding:14px 16px;font-size:11.8px;color:#1e293b;background:#fff;flex:1;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <p style="margin:0 0 8px"><b>۱. اجرای مستقیم در editor.plantuml.com:</b> روی دکمه <b>«🚀 اجرا در PlantUML»</b> در بالای هر کارت یا نوار پایین صفحات کلیک کنید تا همان دیاگرام مستقیماً در ویرایشگر آنلاین باز شود.</p>
+            <p style="margin:0 0 6px"><b>۲. پوشش کامل ۹ دیاگرام استاندارد در ۶ فاز:</b></p>
+            <ul style="margin:0;padding-right:18px;line-height:1.65">
+              <li><b>فاز ۱:</b> تحلیل مسئله، نیازها، محدوده و C4 Context (صفحه ۳)</li>
+              <li><b>فاز ۲:</b> نمودار مورد کاربرد UML Use Case (صفحه ۴)</li>
+              <li><b>فاز ۳:</b> توالی Sequence + هفت‌لایه OSI/امنیت + Activity با خطوط شنا (صفحات ۵ تا ۷)</li>
+              <li><b>فاز ۴:</b> نمودار کلاس MVC-L + نمودار ERD دیتابیس ۱۳ جدولی D1 (صفحات ۸ و ۹)</li>
+              <li><b>فاز ۵:</b> نمودار ماشین حالت پروژه، نشست و کش بازار (صفحه ۱۰)</li>
+              <li><b>فاز ۶:</b> معماری فیزیکی و استقرار کلادفلر Edge + D1 (صفحه ۱۱)</li>
+            </ul>
+          </div>
+          <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:9px;padding:8px 12px;font-size:11px;color:#0369a1"><b>تهیه و تحلیل:</b> امیرعلی صالح‌پور · پروژه SilentGalaxy (<code>silentgalaxy.ir</code>)</div>
+        </div></div>
+      </div>
+      <div class="pdf-nav" data-has-ext="1"><div class="nav-grp"><a href="#puml-a4" class="nbtn">→ قبلی (کد ۷ و ۸)</a><a href="#toc" class="nbtn toc">📑 بازگشت به فهرست</a><a href="#cover" class="nbtn">🏠 بازگشت به جلد</a></div><span class="pg-ind">صفحه ۱۶ از ۱۶</span><div class="nav-grp"><a href="https://silentgalaxy.ir/" target="_blank" class="nbtn web">🌐 مشاهده سایت زنده</a><a href="https://github.com/Silent-Galaxy/SilentGalaxy-ai" target="_blank" class="nbtn gh">💻 مخزن گیت‌هاب</a></div></div>
+    </section>
+  </main>
+  <div id="toast"></div>
+  <script>
+    const toast=(m)=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);};
+    const P64='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';
+    const encode64=(d)=>{let r='';for(let i=0;i<d.length;i+=3){const a=d[i],b=i+1<d.length?d[i+1]:0,c=i+2<d.length?d[i+2]:0;r+=P64[a>>2]+P64[((a&3)<<4)|(b>>4)]+P64[((b&15)<<2)|(c>>6)]+P64[c&63];}return r;};
+    async function encodePuml(txt){const raw=new TextEncoder().encode(txt.trim());if(typeof CompressionStream==='undefined')return '~h'+Array.from(raw,x=>x.toString(16).padStart(2,'0')).join('');const cs=new CompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(raw);w.close();return encode64(new Uint8Array(await new Response(cs.readable).arrayBuffer()));}
+    function syncPages(){
+      const hide=document.body.classList.contains('hide-apx');
+      const sheets=[...document.querySelectorAll('.sheet')].filter(s=>!hide||!s.classList.contains('apx-sheet'));
+      sheets.forEach((s,i)=>{const el=s.querySelector('.pg-ind');if(el)el.textContent='صفحه '+(i+1).toLocaleString('fa-IR')+' از '+sheets.length.toLocaleString('fa-IR');});
+    }
+    async function hydrateAll(){
+      document.querySelectorAll('.apx-card[data-from]').forEach(c=>{const src=document.getElementById(c.dataset.from);const pre=c.querySelector('.apx-pre');if(src&&pre)pre.textContent=src.textContent.trim();});
+      document.querySelectorAll('.pdf-nav:not([data-has-ext]) .nav-grp:last-child').forEach(g=>{g.insertAdjacentHTML('afterbegin','<a href="https://silentgalaxy.ir/" target="_blank" class="nbtn web">🌐 سایت</a><a href="https://github.com/Silent-Galaxy/SilentGalaxy-ai" target="_blank" class="nbtn gh">💻 گیت‌هاب</a>');g.closest('.pdf-nav').setAttribute('data-has-ext','1');});
+      syncPages();
+      const codes={};
+      for(const pre of document.querySelectorAll('.puml-code[id]')){codes[pre.id]=await encodePuml(pre.textContent);}
+      document.querySelectorAll('a[data-puml-for]').forEach(a=>{const enc=codes[a.dataset.pumlFor];if(enc)a.href='https://editor.plantuml.com/uml/'+enc;});
+    }
+    hydrateAll();
+    document.getElementById('btnTheme')?.addEventListener('click',()=>{const r=document.documentElement;r.setAttribute('data-theme',r.getAttribute('data-theme')==='cosmic'?'paper':'cosmic');});
+    document.getElementById('chkApx')?.addEventListener('change',(e)=>{document.body.classList.toggle('hide-apx',!e.target.checked);syncPages();});
+    document.addEventListener('click',async(e)=>{
+      const tab=e.target.closest('.vtab');
+      if(tab){const sh=tab.closest('.sheet');sh.querySelectorAll('.vtab,.pane').forEach(x=>x.classList.remove('active'));tab.classList.add('active');sh.querySelector('.'+tab.dataset.pane)?.classList.add('active');return;}
+      const btn=e.target.closest('.pbtn');if(!btn)return;
+      const code=btn.closest('.puml-card')?.querySelector('.puml-code')?.textContent?.trim()||'';
+      if(btn.dataset.act==='copy'){try{await navigator.clipboard.writeText(code);}catch{const ta=Object.assign(document.createElement('textarea'),{value:code});document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();}toast('✅ کد استاندارد PlantUML کپی شد! آماده تست در editor.plantuml.com');}
+      if(btn.dataset.act==='live'){const box=btn.closest('.puml-card').querySelector('.puml-live');const enc=await encodePuml(code);box.style.display='block';box.innerHTML='<img alt="PlantUML SVG" src="https://www.plantuml.com/plantuml/svg/'+enc+'">';}
+    });
+  </script>
+</body>
+</html>
